@@ -540,8 +540,13 @@ function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');cl
 let voice=LS.get('darts.voice')||'off',ttsNs=null,sayQ=[];
 const ph=(en,he)=>{if(voice!=='off')sayQ.push(voice==='en'?en:he)};
 function sayFlush(){if(!sayQ.length)return;const t=sayQ.map(x=>/[.!?]$/.test(x)?x:x+'.').join(' ');sayQ=[];speak(t)}
-function synth(t){const s=window.speechSynthesis;if(!s)return;try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice==='en'?'en-GB':'he-IL';const v=s.getVoices().find(x=>x.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));if(v)u.voice=v;u.rate=1.05;s.speak(u)}catch{}}
-function speak(t){if(voice==='off')return;if(ttsNs){ttsNs.speak(t,{language:voice==='en'?'en':'he'}).catch(e=>{if(e?.code==='not_granted'){ttsNs=null;synth(t)}});return}synth(t)}
+let synthWarned=false;
+function pickVoice(s){const vs=s.getVoices(),want=voice==='en'?['en']:['he','iw'];const ok=x=>want.some(w=>x.lang.replace('_','-').toLowerCase().startsWith(w));return{any:vs.length>0,v:vs.find(x=>ok(x)&&x.localService)||vs.find(ok)}}
+function synth(t){const s=window.speechSynthesis;if(!s||typeof SpeechSynthesisUtterance==='undefined'){if(!synthWarned){synthWarned=true;toast('הדפדפן הזה לא תומך בהקראה',3500)}return}
+  try{if(s.speaking||s.pending)s.cancel();s.resume?.();const u=new SpeechSynthesisUtterance(t);u.lang=voice==='en'?'en-GB':'he-IL';const{any,v}=pickVoice(s);
+    if(v){u.voice=v;u.lang=v.lang.replace('_','-')}else if(any&&voice!=='en'&&!synthWarned){synthWarned=true;toast('לא נמצא קול בעברית במכשיר. אפשר להתקין קול עברי בהגדרות המכשיר או לעבור לקריין באנגלית',5000)}
+    u.rate=1.05;setTimeout(()=>s.speak(u),30)}catch{}}
+function speak(t){if(voice==='off')return;if(ttsNs){const n=ttsNs;Promise.resolve().then(()=>n.speak(t,{language:voice==='en'?'en':'he'})).catch(e=>{const c=e?.code;if(c==='busy'||c==='rate_limited'||/stop|replac|interrupt|cancel/.test(c||''))return;if(ttsNs===n)ttsNs=null;synth(t)});return}synth(t)}
 function setVoice(v){voice=v;LS.set('darts.voice',v);const r=$('vc-'+v);if(r)r.checked=true;if(v!=='off'){ph('Caller on','הקריין פעיל');sayFlush()}else{try{ttsNs?.stop?.();window.speechSynthesis?.cancel()}catch{}}}
 function modal(title,body,btns){return new Promise(res=>{
   const m=$('modal');
@@ -1285,6 +1290,8 @@ function boot(d){
   if(d.inp)for(const[k,v]of Object.entries(d.inp)){const e=$(k);if(!e)continue;if(k==='tP'){if(v&&v!=='new')tpWant=v;continue}if(typeof v==='boolean')e.checked=v;else e.value=v}
   const vr=$('vc-'+voice);if(vr)vr.checked=true;
   route();connect();
+  const unlock=()=>{removeEventListener('pointerdown',unlock,true);try{const ss=window.speechSynthesis;if(ss&&!ttsNs){ss.getVoices();const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch{}};addEventListener('pointerdown',unlock,true);
+  try{window.speechSynthesis?.getVoices?.();window.speechSynthesis&&(window.speechSynthesis.onvoiceschanged=()=>{})}catch{}
   try{window.claude?.use?.('tts')?.then(t=>{if(t)ttsNs=t},()=>{})}catch{}}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
