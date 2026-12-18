@@ -138,6 +138,7 @@ th{font-weight:500;color:var(--mute);font-size:14px}
 .ladmsg{display:inline-block;background:var(--green);color:#fff;font:700 28px/1.1 Karantina,Heebo,sans-serif;padding:10px 16px;border-radius:4px;margin-bottom:18px}
 .ladmsg.lost{background:var(--card2);color:var(--ink)}
 .gdesc{font-size:14px;margin:8px 0 0;max-width:60ch}
+.vcopt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}.vcopt .field{margin:0;flex:1 1 180px}.vcopt[hidden]{display:none}
 /* training */
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:2px solid var(--line);margin:8px 0 16px}
 .tabs::-webkit-scrollbar{display:none}
@@ -332,7 +333,12 @@ footer{padding-block:18px 28px;font-size:14px;border-top:1px solid var(--line)}
         <input type="radio" name="vc" id="vc-off" value="off" checked><label for="vc-off">כבוי</label>
         <input type="radio" name="vc" id="vc-he" value="he"><label for="vc-he">עברית</label>
         <input type="radio" name="vc" id="vc-en" value="en"><label for="vc-en">English</label>
-      </div><p class="mute gdesc">מכריז את הניקוד, כמה נשאר לסגירה ומי לקח את הלג.</p></div>
+      </div><p class="mute gdesc">מכריז את הניקוד, כמה נשאר לסגירה ומי לקח את הלג.</p>
+      <div class="vcopt" id="vcOpt" hidden>
+        <div class="field"><label for="vcName">קול</label><select id="vcName"></select></div>
+        <div class="field"><label for="vcRate">קצב דיבור</label><select id="vcRate"><option value="0.85">איטי</option><option value="0.95">רגוע</option><option value="1">רגיל</option><option value="1.1">מהיר</option></select></div>
+        <button class="btn" id="vcTest" type="button">השמעת דוגמה</button>
+      </div><p class="mute gdesc" id="vcHint" hidden>קולות שמסומנים Natural, Online או משופר נשמעים הכי טבעי.</p></div>
       <div class="row"><button class="btn pri big" id="go">התחל משחק</button><span id="setErr" class="err" role="alert"></span></div>
     </div>
     <svg class="dboard" id="board" viewBox="-130 -130 260 260" role="img" aria-label="לוח דארטס עם חץ בטריפל 20"></svg>
@@ -541,13 +547,21 @@ let voice=LS.get('darts.voice')||'off',ttsNs=null,sayQ=[];
 const ph=(en,he)=>{if(voice!=='off')sayQ.push(voice==='en'?en:he)};
 function sayFlush(){if(!sayQ.length)return;const t=sayQ.map(x=>/[.!?]$/.test(x)?x:x+'.').join(' ');sayQ=[];speak(t)}
 let synthWarned=false;
-function pickVoice(s){const vs=s.getVoices(),want=voice==='en'?['en']:['he','iw'];const ok=x=>want.some(w=>x.lang.replace('_','-').toLowerCase().startsWith(w));return{any:vs.length>0,v:vs.find(x=>ok(x)&&x.localService)||vs.find(ok)}}
+let vName=LS.get('darts.vname')||'',vRate=+(LS.get('darts.vrate')||1)||1;
+const CV={buttery:'קול רך',airy:'קול אוורירי',glassy:'קול צלול',rounded:'קול עגול'};
+function vScore(x){let n=0;if(/natural|neural|online|enhanced|premium|siri|wavenet|משופר/i.test(x.name))n+=4;if(/google|microsoft/i.test(x.name))n+=1;if(!x.localService)n+=1;if(voice==='en'&&/en-GB/i.test(x.lang.replace('_','-')))n+=.5;return n}
+function langVoices(){const ss=window.speechSynthesis;if(!ss)return[];const want=voice==='en'?['en']:['he','iw'];return ss.getVoices().filter(x=>want.some(w=>x.lang.replace('_','-').toLowerCase().startsWith(w))).sort((a,b)=>vScore(b)-vScore(a))}
+function pickVoice(ss){const vs=langVoices();return{any:ss.getVoices().length>0,v:vs.find(x=>x.name===vName)||vs[0]}}
+function vcUI(){const box=$('vcOpt');if(!box)return;box.hidden=$('vcHint').hidden=voice==='off';if(voice==='off')return;
+  let o;if(ttsNs){o=[['','קול ברירת מחדל'],...Object.entries(CV)];$('vcHint').hidden=true}else{const vs=langVoices();o=[['','אוטומטי'+(vs[0]?' · '+vs[0].name:'')],...vs.map(x=>[x.name,x.name])]}
+  $('vcName').innerHTML=o.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');$('vcName').value=o.some(x=>x[0]===vName)?vName:'';
+  const rs=[...$('vcRate').options].map(x=>+x.value);$('vcRate').value=String(rs.reduce((a,b)=>Math.abs(b-vRate)<Math.abs(a-vRate)?b:a))}
 function synth(t){const s=window.speechSynthesis;if(!s||typeof SpeechSynthesisUtterance==='undefined'){if(!synthWarned){synthWarned=true;toast('הדפדפן הזה לא תומך בהקראה',3500)}return}
   try{if(s.speaking||s.pending)s.cancel();s.resume?.();const u=new SpeechSynthesisUtterance(t);u.lang=voice==='en'?'en-GB':'he-IL';const{any,v}=pickVoice(s);
     if(v){u.voice=v;u.lang=v.lang.replace('_','-')}else if(any&&voice!=='en'&&!synthWarned){synthWarned=true;toast('לא נמצא קול בעברית במכשיר. אפשר להתקין קול עברי בהגדרות המכשיר או לעבור לקריין באנגלית',5000)}
-    u.rate=1.05;setTimeout(()=>s.speak(u),30)}catch{}}
-function speak(t){if(voice==='off')return;if(ttsNs){const n=ttsNs;Promise.resolve().then(()=>n.speak(t,{language:voice==='en'?'en':'he'})).catch(e=>{const c=e?.code;if(c==='busy'||c==='rate_limited'||/stop|replac|interrupt|cancel/.test(c||''))return;if(ttsNs===n)ttsNs=null;synth(t)});return}synth(t)}
-function setVoice(v){voice=v;LS.set('darts.voice',v);const r=$('vc-'+v);if(r)r.checked=true;if(v!=='off'){ph('Caller on','הקריין פעיל');sayFlush()}else{try{ttsNs?.stop?.();window.speechSynthesis?.cancel()}catch{}}}
+    u.rate=vRate;setTimeout(()=>s.speak(u),30)}catch{}}
+function speak(t){if(voice==='off')return;if(ttsNs){const n=ttsNs;Promise.resolve().then(()=>n.speak(t,{language:voice==='en'?'en':'he',rate:Math.min(1.5,Math.max(.7,vRate)),...(CV[vName]?{voice:vName}:{})})).catch(e=>{const c=e?.code;if(c==='busy'||c==='rate_limited'||/stop|replac|interrupt|cancel/.test(c||''))return;if(ttsNs===n)ttsNs=null;synth(t)});return}synth(t)}
+function setVoice(v){voice=v;LS.set('darts.voice',v);const r=$('vc-'+v);if(r)r.checked=true;vcUI();if(v!=='off'){ph('Caller on','הקריין פעיל');sayFlush()}else{try{ttsNs?.stop?.();window.speechSynthesis?.cancel()}catch{}}}
 function modal(title,body,btns){return new Promise(res=>{
   const m=$('modal');
   $('mBox').innerHTML=`<h3>${esc(title)}</h3><div>${body}</div><div class="acts">${btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
@@ -1270,6 +1284,9 @@ document.querySelector('main').addEventListener('input',snap);
 document.querySelectorAll('[name=lfm]').forEach(r=>r.addEventListener('change',renderLeague));
 document.querySelector('main').addEventListener('change',snap);
 document.querySelectorAll('[name=vc]').forEach(r=>r.addEventListener('change',()=>setVoice(r.value)));
+$('vcName').addEventListener('change',e=>{vName=e.target.value;LS.set('darts.vname',vName);$('vcTest').click()});
+$('vcRate').addEventListener('change',e=>{vRate=+e.target.value||1;LS.set('darts.vrate',vRate);$('vcTest').click()});
+$('vcTest').addEventListener('click',()=>{if(voice==='off')return;ph('One hundred and eighty! Danny, you require thirty two.','מאה ושמונים! דני, נשאר 32.');sayFlush()});
 /* backup: export everything to a file, import it back (also moves data between versions) */
 $('bk').hidden=!!window.claude;
 $('bkOut').onclick=()=>{const o={app:'darts',v:1,at:Date.now()};for(const c in S)o[c]=S[c];
@@ -1288,11 +1305,11 @@ function boot(d){
   d=d||{};const loc=LS.get('darts.data')||{};for(const c in S)Object.assign(S[c],loc[c]||{});
   cur=d.cur!==undefined?d.cur:LS.get('darts.cur');tr=d.tr!==undefined?d.tr:LS.get('darts.tr');typed=d.typed||'';rows=d.rows||null;if(d.trTab)trTab=d.trTab;selL=d.selL||null;selP=d.selP||null;(d.lgSel||[]).forEach(x=>lgSel.add(x));
   if(d.inp)for(const[k,v]of Object.entries(d.inp)){const e=$(k);if(!e)continue;if(k==='tP'){if(v&&v!=='new')tpWant=v;continue}if(typeof v==='boolean')e.checked=v;else e.value=v}
-  const vr=$('vc-'+voice);if(vr)vr.checked=true;
+  const vr=$('vc-'+voice);if(vr)vr.checked=true;vcUI();
   route();connect();
   const unlock=()=>{removeEventListener('pointerdown',unlock,true);try{const ss=window.speechSynthesis;if(ss&&!ttsNs){ss.getVoices();const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch{}};addEventListener('pointerdown',unlock,true);
-  try{window.speechSynthesis?.getVoices?.();window.speechSynthesis&&(window.speechSynthesis.onvoiceschanged=()=>{})}catch{}
-  try{window.claude?.use?.('tts')?.then(t=>{if(t)ttsNs=t},()=>{})}catch{}}
+  try{window.speechSynthesis?.getVoices?.();window.speechSynthesis&&(window.speechSynthesis.onvoiceschanged=vcUI)}catch{}
+  try{window.claude?.use?.('tts')?.then(t=>{if(t){ttsNs=t;vcUI()}},()=>{})}catch{}}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
