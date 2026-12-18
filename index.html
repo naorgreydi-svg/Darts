@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחשבון דארטס</title>
+<meta name="claude:search" content="מחשבון ניקוד לדארטס בעברית: משחקי 501/301/701, קריקט, סביב השעון, שנגחאי, Halve-It וקילר לעד 8 שחקנים או נגד מחשב ב-10 רמות, קריין קולי, טורניר נוקאאוט והישגים, עם לוח דארטס ללחיצה על כל חץ. מצב אימון עם סולם רמות מול המחשב ותרגילים: סביב השעון, Bob's 27, אימון מטרה ואימון סגירות. זיהוי באסט והצעות סגירה. ליגה בשיטת כל אחד נגד כל אחד עם טבלה ומחזורים, וסטטיסטיקות לכל שחקן: ממוצע 3 חיצים, 180, סגירה גבוהה וראש בראש. עיצוב כהה בסגנון לוח תוצאות של שידור טלוויזיה: שורת ניקוד לכל שחקן, משבצות לגים ירוקות ופס סגירה אדום. Darts scorer, X01 scoreboard, league table.">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070908;--ink:#f2f4f2;--mute:#9aa39d;--card:#121513;--card2:#1b201c;--line:#262d28;--red:#e6261f;--green:#00a05a;--hi:#3ddc84}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{background:var(--bg)}
+body{background:radial-gradient(120% 70% at 50% 0%,#15331f 0%,var(--bg) 60%) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:#000}
+header .wrap{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;font:700 34px/1 Karantina,Heebo,sans-serif;margin-inline-end:auto}
+.brand svg{width:36px;height:36px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#c9d0cb;text-decoration:none;padding:6px 16px;border-radius:4px;font:700 24px/1 Karantina,Heebo,sans-serif;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{color:#fff;background:#151915}
+nav a[aria-current]{background:var(--green);color:#fff}
+@media(max-width:560px){.brand{font-size:28px}.brand svg{width:30px;height:30px}nav{gap:2px}nav a{padding:6px 8px;font-size:20px}}
+@media(max-width:360px){nav a{padding:6px 5px;font-size:18px}}
+main{padding-block:22px 40px}
+.view{display:none}.view.on{display:block}
+h1,h2,h3{line-height:1;margin:0 0 12px;font-family:Karantina,Heebo,sans-serif;font-weight:700}
+h1{font-size:clamp(46px,6vw,66px)}
+h2{font-size:clamp(34px,4vw,46px);margin-top:32px}
+h3{font-size:28px}
+p{margin:0 0 16px}
+.mute{color:var(--mute)}
+.btn{min-height:44px;padding:6px 18px;border-radius:4px;border:0;background:var(--card2);font:700 22px/1 Karantina,Heebo,sans-serif;letter-spacing:.01em}
+.btn:hover{background:#262c27}
+.btn.pri,.btn.grn{background:var(--green);color:#fff}
+.btn.pri:hover,.btn.grn:hover{background:#00b867}
+.btn.big{font-size:28px;padding:10px 30px}
+.btn.on{background:#fff;color:#000}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+input[type=text],input[type=number],select{min-height:44px;font-size:16px;padding:8px 12px;border-radius:4px;border:1px solid var(--line);background:#0d100e;width:100%}
+label,.lbl{display:block;font-weight:500;margin-bottom:6px}
+.field{margin-bottom:16px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{margin:0;padding:6px 18px;border-radius:4px;cursor:pointer;min-height:44px;display:flex;align-items:center;background:var(--card2);font:700 24px/1 Karantina,Heebo,sans-serif}
+.seg input:checked+label{background:var(--green);color:#fff}
+.seg input:focus-visible+label{outline:3px solid var(--hi)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500;margin-bottom:12px}
+.chk input{width:22px;height:22px;accent-color:var(--green)}
+.err{color:#ff6b63;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,64px);align-items:center}
+.dboard{width:100%;max-width:560px;margin-inline:auto;display:block}
+@media(max-width:780px){.setup{grid-template-columns:minmax(0,1fr)}.dboard{max-width:280px;order:-1}}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.vs{align-items:start}.vs>span{font:700 28px/1 Karantina,Heebo;padding-top:38px;color:var(--green)}
+.vs input{margin-top:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+@media(max-width:480px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+/* scoreboard */
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;color:var(--mute);margin-bottom:10px;font:700 23px/1.2 Karantina,Heebo,sans-serif}
+.pls{display:grid;gap:4px;max-width:980px;margin:0 auto 6px}
+.pl{display:grid;grid-template-columns:30px minmax(0,1fr) 78px minmax(130px,200px);background:var(--card);border-radius:4px;overflow:hidden;min-height:96px;align-items:stretch;transition:opacity .2s}
+.pl .arw{align-self:center;justify-self:center;width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;border-right:14px solid transparent}
+.pl.on .arw{border-right-color:var(--hi)}
+.pl .nm{display:flex;flex-direction:column;justify-content:center;padding:8px 14px}
+.pl .nm b{font:700 clamp(32px,4.5vw,48px)/1 Karantina,Heebo,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .sub{font-size:14px;color:var(--mute);margin-top:4px}
+.pl .lgw{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--green);font:700 52px/1 Karantina,Heebo,sans-serif}
+.pl .lgw small{font:500 12px/1 Heebo,sans-serif;opacity:.9;margin-bottom:2px}
+.pl .rem{display:flex;align-items:center;justify-content:center;background:#fff;color:#000;font:700 clamp(60px,9vw,92px)/1 Karantina,Heebo,sans-serif;font-variant-numeric:tabular-nums}
+.pl.on .rem{box-shadow:inset 0 -8px 0 var(--red)}
+.pl:not(.on){opacity:.8}.pl:not(.on) .rem{background:#d3d7d4}
+.cobar{max-width:980px;margin:0 auto;background:var(--red);border-radius:4px;text-align:center;font:700 32px/1 Karantina,Heebo,sans-serif;padding:9px 16px;letter-spacing:.03em}
+@media(max-width:600px){.pl{grid-template-columns:20px minmax(0,1fr) 56px 116px;min-height:80px}.pl .sub{font-size:12px}.pl .nm{padding:6px 8px}.pl .lgw{font-size:40px}.pl .rem{font-size:58px}}
+.play{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:18px}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}}
+.disp{font:700 60px/1 Karantina,Heebo,sans-serif;text-align:center;background:var(--card);border-radius:4px;padding:6px;min-height:76px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;border:2px solid transparent}
+.disp .ph{font:500 17px/1.3 Heebo,sans-serif;color:var(--mute)}
+.disp.bad{border-color:var(--red)}.disp.bad span{color:#ff6b63;font:500 17px/1.3 Heebo,sans-serif}
+.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0}
+.quick button{min-height:46px;border-radius:4px;border:0;background:var(--card2);font:700 26px/1 Karantina,Heebo,sans-serif}
+.quick button:hover,.pad button:hover{background:#262c27}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.pad button{min-height:62px;font:700 38px/1 Karantina,Heebo,sans-serif;border-radius:4px;border:0;background:var(--card)}
+.pad .ok,.pad .ok:hover{background:var(--green);color:#fff;font-size:28px}
+.pad .bk{font-size:26px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ib{width:100%;max-width:520px;display:block;margin:0 auto;touch-action:manipulation;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.ib .sg:hover{fill:var(--hi)}
+.ib .mk circle{fill:#fff;stroke:#000;stroke-width:1.2}
+.ib .mk text{fill:#000;font-size:6.5px;font-weight:700;font-family:Heebo,Arial,sans-serif}
+.visit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(4.5em,auto);gap:6px;margin-bottom:12px}
+.visit span{background:var(--card);border-radius:4px;min-height:54px;display:flex;align-items:center;justify-content:center;font:700 32px/1 Karantina,Heebo,sans-serif}
+.visit span.f{background:var(--card2);outline:2px solid var(--green);outline-offset:-2px}
+.visit span.nx{outline:2px dashed #4a544d;outline-offset:-2px}
+.visit b{display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 46px/1 Karantina,Heebo,sans-serif;font-variant-numeric:tabular-nums}
+.visit b small{font:500 13px/1 Heebo,sans-serif;color:var(--mute);margin-top:2px}
+.ds{display:block;font-size:12px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-weight:500;color:var(--mute);font-size:14px}
+.card td b{font:700 26px/1 Karantina,Heebo,sans-serif}
+.bust{color:#ff6b63;font-weight:500}
+.scroll{overflow-x:auto}
+.card{background:rgb(18 21 19/.92);border-radius:4px;padding:18px}
+.card h3{margin-bottom:12px}
+
+/* cricket, around the clock, computer */
+.crt{margin-bottom:12px;padding:10px 14px}
+.crr{display:grid;grid-template-columns:minmax(0,1fr) 4.5em minmax(0,1fr);align-items:center;min-height:42px;border-bottom:1px solid var(--line)}
+.crr:last-child{border:0}
+.crr>b{text-align:center;font:700 30px/1 Karantina,Heebo,sans-serif;background:var(--card2);border-radius:4px;padding:5px 0}
+.crr>span{display:flex;justify-content:center}
+.crr.cl{opacity:.35}
+.crh{font:700 24px/1 Karantina,Heebo,sans-serif;min-height:34px}.crh>b{background:none}
+.crr i{font-style:normal;display:inline-grid;place-items:center;width:32px;height:32px;font:700 28px/1 Heebo,sans-serif;color:var(--hi)}
+.crr i.m3{border:3px solid var(--hi);border-radius:50%;font-size:22px}
+.atc,.cos{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.atc span,.cos span{min-width:40px;height:40px;padding:0 6px;display:grid;place-items:center;background:var(--card2);border-radius:4px;font:700 24px/1 Karantina,Heebo,sans-serif;color:var(--mute)}
+.atc span.ok,.cos span.ok{background:var(--green);color:#fff}
+.cos span.no{background:#3a1715;color:#ff8a83;text-decoration:line-through}
+.atc span.now,.cos span.now{background:#fff;color:#000;box-shadow:inset 0 -4px 0 var(--red)}
+.botmsg{font:700 26px/1 Karantina,Heebo,sans-serif;color:var(--hi);margin:0 0 10px}
+.ladmsg{display:inline-block;background:var(--green);color:#fff;font:700 28px/1.1 Karantina,Heebo,sans-serif;padding:10px 16px;border-radius:4px;margin-bottom:18px}
+.ladmsg.lost{background:var(--card2);color:var(--ink)}
+.gdesc{font-size:14px;margin:8px 0 0;max-width:60ch}
+/* training */
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:2px solid var(--line);margin:8px 0 16px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;color:var(--mute);font:700 25px/1 Karantina,Heebo,sans-serif;padding:10px 16px 8px;min-height:48px;border-bottom:4px solid transparent;margin-bottom:-2px;border-radius:4px 4px 0 0}
+.tabs button:hover{color:var(--ink);background:#141814}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--green);background:var(--card)}
+.tpane{max-width:760px}
+.tpane .btn.pri{margin-top:8px}
+@media(max-width:620px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-bottom:0}.tabs button{font-size:21px;padding:8px 4px;margin:0;background:var(--card2);border-radius:4px;border-bottom-width:4px}.tabs button[aria-selected=true]{background:var(--card)}}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+.tcards .card{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.tcards .card>.field,.tcards .card>.grid2{width:100%}
+.tcards .card .btn.pri{margin-top:auto}
+.lad{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;width:100%;margin:6px 0}
+.lad span{display:flex;flex-direction:column;align-items:center;padding:6px 0;background:var(--card2);border-radius:4px;color:var(--mute)}
+.lad b{font:700 26px/1 Karantina,Heebo,sans-serif}.lad small{font-size:11px}
+.lad .ok{background:var(--green);color:#fff}
+.lad .now{background:#fff;color:#000;box-shadow:inset 0 -4px 0 var(--red)}
+.recs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute)}.recs b{color:var(--ink);font:700 22px/1 Karantina,Heebo,sans-serif}
+.spark{display:flex;align-items:flex-end;gap:3px;height:34px;width:100%;margin:6px 0 10px}
+.spark i{flex:1;max-width:18px;background:var(--green);border-radius:2px 2px 0 0;min-height:3px}
+.ttop{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;max-width:980px;margin:0 auto}
+.tgt{background:#fff;color:#000;border-radius:4px;box-shadow:inset 0 -8px 0 var(--red);padding:8px 26px 14px;display:flex;flex-direction:column;align-items:center;min-width:160px}
+.tgt small{font-size:13px;color:#444}
+.tgt b{font:700 clamp(64px,10vw,104px)/1 Karantina,Heebo,sans-serif}
+.tinfo{flex:1;min-width:200px;background:var(--card);border-radius:4px;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.tinfo>b{font:700 30px/1.1 Karantina,Heebo,sans-serif}
+.tinfo .cobar{margin:0;font-size:28px;padding:6px 12px}
+/* setup rows, more players, killer, cups, achievements */
+.prow{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center;margin-bottom:6px}
+.prow .pno{font:700 28px/1 Karantina,Heebo,sans-serif;color:var(--hi);text-align:center}
+.prow [data-ri]{grid-column:2}.prow [data-rn],.prow [data-rl]{grid-column:3}.prow [data-rx]{grid-column:4}
+@media(max-width:520px){.prow{grid-template-columns:2em minmax(0,1fr) auto}.prow [data-rx]{grid-column:3;grid-row:1}.prow [data-rn],.prow [data-rl]{grid-column:2;grid-row:2}}
+.btn.x{min-width:44px;padding:6px 10px;font-family:Heebo,sans-serif;font-size:18px}
+.pls.many .pl{min-height:66px;grid-template-columns:24px minmax(0,1fr) 62px minmax(100px,160px)}
+.pls.many .pl .nm b{font-size:clamp(26px,3.4vw,38px)}.pls.many .pl .lgw{font-size:38px}.pls.many .pl .rem{font-size:clamp(46px,6vw,66px)}
+@media(max-width:600px){.pls.many .pl{grid-template-columns:18px minmax(0,1fr) 46px 86px;min-height:58px}.pls.many .pl .lgw{font-size:30px}.pls.many .pl .lgw small{font-size:10px}.pls.many .pl .rem{font-size:44px}}
+.pl.out{opacity:.35!important}.pl.out .nm b{text-decoration:line-through}
+.crm{display:grid;grid-template-columns:3.4em repeat(var(--n),minmax(2.6em,1fr));gap:4px 2px;align-items:center}
+.crm>b{text-align:center;font:700 26px/1 Karantina,Heebo,sans-serif;background:var(--card2);border-radius:4px;padding:5px 0}
+.crm>span{display:flex;justify-content:center;min-height:34px;align-items:center}
+.crm .h{font:700 20px/1 Karantina,Heebo,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;text-align:center}.crm .h.on{color:var(--hi)}
+.crm .cl{opacity:.35}
+.crt i{font-style:normal;display:inline-grid;place-items:center;width:32px;height:32px;font:700 28px/1 Heebo,sans-serif;color:var(--hi)}
+.crt i.m3{border:3px solid var(--hi);border-radius:50%;font-size:22px}
+.kls{display:grid;gap:4px}
+.kl{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card2);border-radius:4px;padding:6px 10px}
+.kl>b{font:700 26px/1 Karantina,Heebo,sans-serif;text-align:center;background:#000;border-radius:4px;padding:6px 0}
+.kl.on{outline:2px solid var(--hi);outline-offset:-2px}
+.kl.out{opacity:.35}.kl.out .kn{text-decoration:line-through}
+.kl em{font-style:normal;font-size:13px;background:var(--red);color:#fff;border-radius:3px;padding:1px 6px;margin-inline-start:6px}
+.kl .lv{display:flex;gap:3px}.kl .lv i{width:12px;height:12px;border-radius:50%;border:2px solid var(--mute)}.kl .lv i.f{background:var(--hi);border-color:var(--hi)}
+.cmpt th,.cmpt td{text-align:center;white-space:nowrap}.cmpt tbody th{text-align:start;color:var(--mute);font-weight:400}
+.cmpt td{font:700 24px/1 Karantina,Heebo,sans-serif}.cmpt td.top{color:var(--hi)}
+.cmpt thead th{font:700 22px/1 Karantina,Heebo,sans-serif;color:var(--ink)}
+.res.many{font-size:clamp(26px,3.6vw,36px)}.res.many b{font-size:clamp(40px,5vw,56px)}
+.brk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:14px;overflow-x:auto;padding-bottom:8px}
+.bcol{display:flex;flex-direction:column;gap:8px}.bms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.bcol h3{font-size:24px;color:var(--mute);margin:0}
+.bm{background:var(--card);border-radius:4px;padding:6px 12px}
+.bm>div:not(.acts){display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px}
+.bm>div+div:not(.acts){border-top:1px solid var(--line)}
+.bm b{font:700 26px/1 Karantina,Heebo,sans-serif}
+.bm .wn{color:var(--hi);font-weight:700}
+.bm .acts{margin:4px 0 4px}.bm .btn{min-height:38px;font-size:19px;padding:4px 12px}
+.bm.bye{opacity:.6}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:6px}
+.ach{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:4px;padding:8px 10px}
+.ach>b{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:2px dashed #4a544d;font:700 20px/1 Karantina,Heebo,sans-serif;color:var(--mute)}
+.ach.on>b{background:var(--green);border:0;color:#fff}
+.ach span{display:flex;flex-direction:column;font-size:13px;color:var(--mute);line-height:1.35}
+.ach strong{font-size:15px;color:var(--mute)}.ach.on strong{color:var(--ink)}
+.ach i{font-style:normal}
+/* results */
+.res{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font:700 clamp(34px,5vw,46px)/1 Karantina,Heebo,sans-serif;margin-bottom:20px}
+.res b{font-size:clamp(64px,9vw,92px);line-height:1;font-variant-numeric:tabular-nums}
+.res .w{color:var(--hi)}
+.cmp{display:grid;gap:12px;max-width:780px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) 8.5em minmax(0,1fr);gap:12px;align-items:center}
+.cr .lb{text-align:center;color:var(--mute);font-size:14px;line-height:1.2}
+.cv b{display:block;font:700 34px/1 Karantina,Heebo,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.cv.a{text-align:end}
+.trk{height:8px;background:var(--line);border-radius:2px;display:flex;overflow:hidden}
+.trk i{display:block;height:100%;border-radius:2px;background:#5d6760}
+.cv.a .trk{justify-content:flex-end}
+.cv.top i{background:var(--green)}
+.cv.top b{color:var(--hi)}
+.cmph{font:700 30px/1 Karantina,Heebo,sans-serif}
+.legs{display:grid;gap:4px;margin-top:18px;max-width:780px}
+.legs div{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 12px;background:var(--card);border-radius:4px}
+
+/* lists, league, stats */
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{min-height:44px;padding:6px 16px;border-radius:4px;border:0;background:var(--card2);font:700 23px/1 Karantina,Heebo,sans-serif}
+.chip:hover{background:#262c27}
+.chip[aria-pressed=true]{background:var(--green);color:#fff}
+.empty{padding:36px 20px;text-align:center;border:2px dashed var(--line);border-radius:4px;background:rgb(18 21 19/.6)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-bottom:28px}
+.lgc{text-align:start;border:0;background:var(--card);color:#fff;border-radius:4px;padding:18px;min-height:130px;display:flex;flex-direction:column;gap:4px}
+.lgc:hover{background:var(--card2)}
+.lgc b{font:700 34px/1 Karantina,Heebo,sans-serif}
+.lgc span{color:var(--mute);font-size:14px}
+.lgc .pg{height:6px;background:var(--line);border-radius:2px;margin-top:auto}
+.lgc .pg i{display:block;height:100%;background:var(--green);border-radius:2px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.pos{font:700 26px/1 Karantina,Heebo,sans-serif;color:var(--mute)}
+tr.lead .pos,tr.lead .pp{color:var(--hi)}
+.pp{font:700 26px/1 Karantina,Heebo,sans-serif}
+.round{margin-bottom:16px}
+.round h3{font-size:22px;color:var(--mute);margin-bottom:4px}
+.fx{display:grid;grid-template-columns:minmax(0,1fr) 2.2em 1em 2.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.fx .s{text-align:center;font:700 28px/1 Karantina,Heebo,sans-serif;font-variant-numeric:tabular-nums}
+.fx .b{text-align:end}
+.fx .wn{font-weight:700;color:var(--hi)}
+.fx .act{display:flex;gap:4px}
+@media(max-width:600px){.fx{grid-template-columns:minmax(0,1fr) 2em 1em 2em minmax(0,1fr)}.fx .act{grid-column:1/-1}}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:20px}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{background:var(--card);border-radius:4px;padding:12px 16px}
+.fig b{display:block;font:700 clamp(46px,6vw,64px)/1 Karantina,Heebo,sans-serif;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.r{background:#fff;color:#000;box-shadow:inset 0 -8px 0 var(--red)}
+.fig.r span{color:#333}
+.bars{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.5em;gap:10px;align-items:center}
+.br .trk{height:16px}
+.br .trk i{background:var(--green)}
+.br .n{font-variant-numeric:tabular-nums;font-weight:700}
+#trend{width:100%;height:230px;display:block}
+#trend text{fill:var(--mute);font-size:12px;font-family:Heebo,Arial,sans-serif}
+#trend .gl{stroke:var(--line)}
+#trend .ln{stroke:var(--hi);fill:none;stroke-width:2.5}
+#trend .dt{fill:var(--hi)}
+#trend .lv{fill:var(--ink);font-weight:700;font-size:14px}
+details.hm{border-bottom:1px solid var(--line)}
+details.hm summary{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 4px;cursor:pointer;list-style:none;min-height:44px}
+details.hm summary::-webkit-details-marker{display:none}
+details.hm summary .sc{font:700 28px/1 Karantina,Heebo,sans-serif;display:flex;flex-wrap:wrap;gap:8px}
+details.hm summary .sc .w{color:var(--hi)}
+details.hm .in{padding:8px 4px 22px}
+.tag{font-size:13px;background:var(--card2);border-radius:4px;padding:2px 10px;white-space:nowrap}
+@media(max-width:600px){details.hm summary{grid-template-columns:minmax(0,1fr) auto}details.hm summary .dt{grid-column:1/-1;font-size:14px}}
+footer{padding-block:18px 28px;font-size:14px;border-top:1px solid var(--line)}
+.lnk{background:none;border:0;padding:4px 2px;color:var(--hi);text-decoration:underline;font-size:14px;min-height:32px}
+#modal{position:fixed;inset:0;background:rgb(0 0 0/.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#modal.on{display:flex}
+#mBox{background:#101311;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:22px;width:min(440px,100%);box-shadow:0 20px 50px rgb(0 0 0/.5)}
+#mBox .acts{margin-top:18px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:12px 20px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;font-weight:500;max-width:calc(100% - 32px)}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg id="logo" viewBox="-122 -122 244 244" aria-hidden="true"></svg>דארטס</div>
+  <nav><a href="#play" data-v="play">משחק</a><a href="#train" data-v="train">אימון</a><a href="#league" data-v="league">תחרויות</a><a href="#stats" data-v="stats">סטטיסטיקות</a><a href="#history" data-v="history">היסטוריה</a></nav>
+</div></header>
+
+<main class="wrap">
+<section id="v-play" class="view">
+  <div id="setup" class="setup">
+    <div>
+      <h1>משחק חדש</h1>
+      <p class="mute">בחרו 2 עד 8 שחקנים (כל אחד מהם יכול להיות גם המחשב) ואת סוג המשחק. המחשבון סופר, מזהה באסט, מציע סגירות ושומר סטטיסטיקה לכל שחקן.</p>
+      <div class="field"><span class="lbl">שחקנים</span><div id="plist"></div><button class="btn" id="addP" type="button">+ הוספת שחקן</button></div>
+      <div class="field"><span class="lbl">סוג משחק</span><div class="seg">
+        <input type="radio" name="gt" id="gtx" value="x01" checked><label for="gtx">X01</label>
+        <input type="radio" name="gt" id="gtc" value="cr"><label for="gtc">קריקט</label>
+        <input type="radio" name="gt" id="gta" value="atc"><label for="gta">סביב השעון</label>
+        <input type="radio" name="gt" id="gts" value="sh"><label for="gts">שנגחאי</label>
+        <input type="radio" name="gt" id="gth" value="hv"><label for="gth">חצי-חצי</label>
+        <input type="radio" name="gt" id="gtk" value="kl"><label for="gtk">קילר</label>
+      </div><p class="mute gdesc" id="gDesc"></p></div>
+      <div class="grid2">
+        <div class="field" id="x01o"><span class="lbl">נקודות פתיחה</span><div class="seg">
+          <input type="radio" name="st" id="st301" value="301"><label for="st301">301</label>
+          <input type="radio" name="st" id="st501" value="501" checked><label for="st501">501</label>
+          <input type="radio" name="st" id="st701" value="701"><label for="st701">701</label>
+        </div><label class="chk" style="margin:8px 0 0"><input type="checkbox" id="dO" checked>סגירה בדאבל</label></div>
+        <div class="field" id="sho" hidden><label for="shR">מספר סיבובים</label><select id="shR"><option value="7" selected>7 סיבובים (1 עד 7)</option><option value="20">20 סיבובים (1 עד 20)</option></select></div>
+        <div class="field" id="klo" hidden><label for="klL">חיים לכל שחקן</label><select id="klL"><option value="3" selected>3 חיים</option><option value="5">5 חיים</option></select></div>
+        <div class="field"><label for="legs">אורך המשחק</label><select id="legs">
+          <option value="1">לג אחד</option><option value="2">ראשון ל-2 לגים</option><option value="3" selected>ראשון ל-3 לגים</option><option value="4">ראשון ל-4 לגים</option><option value="5">ראשון ל-5 לגים</option><option value="6">ראשון ל-6 לגים</option><option value="7">ראשון ל-7 לגים</option>
+        </select></div>
+      </div>
+      <div class="field"><span class="lbl">מי זורק ראשון</span><div class="seg" id="fsSeg"></div></div>
+      <div class="field"><span class="lbl">קריין</span><div class="seg">
+        <input type="radio" name="vc" id="vc-off" value="off" checked><label for="vc-off">כבוי</label>
+        <input type="radio" name="vc" id="vc-he" value="he"><label for="vc-he">עברית</label>
+        <input type="radio" name="vc" id="vc-en" value="en"><label for="vc-en">English</label>
+      </div><p class="mute gdesc">מכריז את הניקוד, כמה נשאר לסגירה ומי לקח את הלג.</p></div>
+      <div class="row"><button class="btn pri big" id="go">התחל משחק</button><span id="setErr" class="err" role="alert"></span></div>
+    </div>
+    <svg class="dboard" id="board" viewBox="-130 -130 260 260" role="img" aria-label="לוח דארטס עם חץ בטריפל 20"></svg>
+  </div>
+  <div id="game"></div>
+</section>
+
+<section id="v-train" class="view">
+  <div id="trHome">
+    <h1>אימון</h1>
+    <div class="row" style="align-items:flex-end;margin-bottom:8px"><div class="field" style="min-width:min(320px,100%);margin:0"><label for="tP">מי מתאמן</label><select id="tP"></select><input type="text" id="tPn" placeholder="שם השחקן החדש" aria-label="שם השחקן החדש" hidden style="margin-top:6px"></div><span id="trErr" class="err" role="alert"></span></div>
+    <div class="tabs" role="tablist" aria-label="סוגי אימון"><button type="button" role="tab" id="tt-lad" data-tt="lad" aria-controls="tp-lad" aria-selected="false" tabindex="-1">סולם האלופים</button><button type="button" role="tab" id="tt-free" data-tt="free" aria-controls="tp-free" aria-selected="false" tabindex="-1">משחק חופשי</button><button type="button" role="tab" id="tt-atc" data-tt="atc" aria-controls="tp-atc" aria-selected="false" tabindex="-1">סביב השעון</button><button type="button" role="tab" id="tt-b27" data-tt="b27" aria-controls="tp-b27" aria-selected="false" tabindex="-1">Bob’s 27</button><button type="button" role="tab" id="tt-tgt" data-tt="tgt" aria-controls="tp-tgt" aria-selected="false" tabindex="-1">אימון מטרה</button><button type="button" role="tab" id="tt-co" data-tt="co" aria-controls="tp-co" aria-selected="false" tabindex="-1">אימון סגירות</button></div>
+    <div class="card tpane" role="tabpanel" id="tp-lad" aria-labelledby="tt-lad" hidden><h3>סולם האלופים</h3><p class="mute">עשר רמות של מחשב, מהמתחיל ועד המקצוען. כל ניצחון (501, ראשון ל-2 לגים) פותח את הרמה הבאה.</p>
+        <div class="lad" id="ladBar"></div><p id="ladTxt" class="mute"></p><button class="btn pri" id="ladGo">שחק</button></div>
+    <div class="card tpane" role="tabpanel" id="tp-free" aria-labelledby="tt-free" hidden><h3>משחק חופשי נגד המחשב</h3><p class="mute">בוחרים משחק ורמה. המחשב מכוון כמו שחקן אמיתי, ופיזור החיצים שלו תלוי ברמה.</p>
+        <div class="grid2"><div class="field"><label for="bG">משחק</label><select id="bG"><option value="x01-501">501</option><option value="x01-301">301</option><option value="cr">קריקט</option><option value="atc">סביב השעון</option><option value="sh">שנגחאי</option><option value="hv">חצי-חצי (Halve-It)</option><option value="kl">קילר</option></select></div>
+        <div class="field"><label for="bLegs">אורך</label><select id="bLegs"><option value="1">לג אחד</option><option value="2" selected>ראשון ל-2 לגים</option><option value="3">ראשון ל-3 לגים</option></select></div></div>
+        <div class="field"><label for="bL">רמת המחשב</label><select id="bL"></select></div>
+        <button class="btn pri" id="bGo">התחל</button></div>
+    <div class="card tpane" role="tabpanel" id="tp-atc" aria-labelledby="tt-atc" hidden><h3>סביב השעון</h3><p class="mute">פוגעים ב-1 עד 20 לפי הסדר ובסוף בבול. המטרה: כמה שפחות חיצים.</p><div class="field"><label for="o-atc">גרסה</label><select id="o-atc"></select></div><div id="r-atc"></div><button class="btn pri" data-dr="atc">התחל</button></div>
+    <div class="card tpane" role="tabpanel" id="tp-b27" aria-labelledby="tt-b27" hidden><h3>Bob’s 27</h3><p class="mute">תרגיל הדאבלים הקלאסי. פותחים עם 27 נקודות וזורקים 3 חיצים על כל דאבל מ-D1 עד בול. כל פגיעה מוסיפה את ערך הדאבל, סיבוב בלי פגיעה מוריד אותו. יורדים ל-0 ונפסלים.</p><select id="o-b27" hidden aria-hidden="true"></select><div id="r-b27"></div><button class="btn pri" data-dr="b27">התחל</button></div>
+    <div class="card tpane" role="tabpanel" id="tp-tgt" aria-labelledby="tt-tgt" hidden><h3>אימון מטרה</h3><p class="mute">30 חיצים על מטרה אחת: טריפל, דאבל או בול. רואים כמה פגעתם.</p><div class="field"><label for="o-tgt">מטרה</label><select id="o-tgt"></select></div><div id="r-tgt"></div><button class="btn pri" data-dr="tgt">התחל</button></div>
+    <div class="card tpane" role="tabpanel" id="tp-co" aria-labelledby="tt-co" hidden><h3>אימון סגירות</h3><p class="mute">10 מספרים אקראיים לסגירה, עם סיבוב אחד (3 חיצים) לכל אחד וסגירה בדאבל. המחשבון מציע את המסלול.</p><div class="field"><label for="o-co">טווח</label><select id="o-co"></select></div><div id="r-co"></div><button class="btn pri" data-dr="co">התחל</button></div>
+  </div>
+  <div id="trRun"></div>
+</section>
+
+<section id="v-league" class="view">
+  <div id="lgHome">
+    <h1>ליגות וטורנירים</h1>
+    <div id="lgCards"></div>
+    <div class="card" style="max-width:760px">
+      <h3>תחרות חדשה</h3>
+      <div class="field"><span class="lbl">פורמט</span><div class="seg">
+        <input type="radio" name="lfm" id="lfmL" value="lg" checked><label for="lfmL">ליגה</label>
+        <input type="radio" name="lfm" id="lfmK" value="ko"><label for="lfmK">טורניר נוקאאוט</label>
+      </div><p class="mute gdesc" id="lfmD"></p></div>
+      <div class="field"><label for="lgName">שם</label><input type="text" id="lgName" placeholder="למשל: גביע חמישי בערב"></div>
+      <div class="field"><span class="lbl">שחקנים (לפחות 2)</span><div class="chips" id="lgChips"></div></div>
+      <div class="field"><label for="lgNew">הוספת שחקן חדש</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="lgNew" placeholder="שם"><button class="btn" id="lgAdd">הוסף</button></div></div>
+      <div class="grid2">
+        <div class="field"><span class="lbl">משחק</span><div class="seg">
+          <input type="radio" name="lst" id="lst301" value="301"><label for="lst301">301</label>
+          <input type="radio" name="lst" id="lst501" value="501" checked><label for="lst501">501</label>
+          <input type="radio" name="lst" id="lst701" value="701"><label for="lst701">701</label>
+        </div></div>
+        <div class="field"><label for="lgL">אורך כל משחק</label><select id="lgL">
+          <option value="1">לג אחד</option><option value="2" selected>ראשון ל-2 לגים</option><option value="3">ראשון ל-3 לגים</option><option value="4">ראשון ל-4 לגים</option><option value="5">ראשון ל-5 לגים</option>
+        </select></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="lgDO" checked>סגירה בדאבל</label>
+      <label class="chk" id="lgTw"><input type="checkbox" id="lgTwice">סיבוב כפול (בית וחוץ)</label>
+      <div class="row"><button class="btn pri" id="lgCreate">צור ליגה ומחזורים</button><span id="lgErr" class="err" role="alert"></span></div>
+    </div>
+  </div>
+  <div id="lgDetail"></div>
+</section>
+
+<section id="v-stats" class="view"><div id="stView"></div></section>
+<section id="v-history" class="view"><div id="hiView"></div></section>
+</main>
+<footer class="wrap mute"><span id="sync">טוען…</span><span id="bk" hidden> · <button class="lnk" id="bkOut" type="button">ייצוא גיבוי</button> · <button class="lnk" id="bkIn" type="button">ייבוא גיבוי</button><input type="file" id="bkFile" accept="application/json,.json" hidden></span></footer>
+<div id="modal" role="dialog" aria-modal="true"><div id="mBox"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ltr=s=>`<span dir="ltr">${s}</span>`;
+const fmt=(x,d=1)=>Number.isFinite(x)?x.toFixed(d):'–';
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const S={players:{},matches:{},leagues:{},sessions:{},cups:{}};
+let mode=LS.get('darts.mode')||'board',db=null,cur=null,typed='',view='play',selL=null,selP=null,toastT=0,errT=0;
+const lgSel=new Set();
+
+/* ---------- dartboard drawing ---------- */
+const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+function sector(r1,r2,a1,a2){const p=(r,a)=>(r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2);return `M${p(r2,a1)}A${r2} ${r2} 0 0 1 ${p(r2,a2)}L${p(r1,a2)}A${r1} ${r1} 0 0 0 ${p(r1,a1)}Z`}
+function drawBoard(svg,full){
+  const rings=[[9.4,58.2,0],[58.2,62.9,1],[62.9,95.3,0],[95.3,100,1]];
+  let s=`<defs><radialGradient id="rim${full?1:0}" r=".6"><stop offset=".8" stop-color="#262626"/><stop offset="1" stop-color="#0b0b0b"/></radialGradient><linearGradient id="brl" x1="0" x2="1"><stop offset="0" stop-color="#8d949c"/><stop offset=".5" stop-color="#eef1f4"/><stop offset="1" stop-color="#6c737a"/></linearGradient></defs>`;
+  if(full)s+=`<ellipse cx="10" cy="124" rx="96" ry="6" fill="#000" opacity=".18"/>`;
+  s+=`<circle r="${full?126:120}" fill="url(#rim${full?1:0})"/>`;
+  ORDER.forEach((n,i)=>{const c=(-90+i*18)*Math.PI/180,a1=c-Math.PI/20,a2=c+Math.PI/20;
+    for(const[r1,r2,ring]of rings){const f=ring?(i%2?'#00a05a':'#e6261f'):(i%2?'#f1e6c9':'#1b1b1b');s+=`<path d="${sector(r1,r2,a1,a2)}" fill="${f}" stroke="#b8b8b8" stroke-width=".5"/>`}
+    if(full){const x=(110*Math.cos(c)).toFixed(1),y=(110*Math.sin(c)).toFixed(1);s+=`<text x="${x}" y="${y}" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Heebo,Arial">${n}</text>`}});
+  s+=`<circle r="9.4" fill="#00a05a" stroke="#b8b8b8" stroke-width=".5"/><circle r="3.8" fill="#e6261f" stroke="#b8b8b8" stroke-width=".5"/>`;
+  if(full)s+=`<g transform="translate(0,-60) rotate(-24) scale(.82)">
+    <line x1="0" y1="0" x2="0" y2="-15" stroke="#c9ced3" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="-3.4" y="-38" width="6.8" height="24" rx="2.6" fill="url(#brl)"/>
+    <path d="M-3.4 -32h6.8M-3.4 -28h6.8M-3.4 -24h6.8M-3.4 -20h6.8" stroke="#5b6168" stroke-width=".7"/>
+    <rect x="-1.7" y="-56" width="3.4" height="19" rx="1" fill="#1f1f1f"/>
+    <path d="M0 -50 L-15 -70 L-13 -80 L0 -66Z" fill="#e6261f"/><path d="M0 -50 L15 -70 L13 -80 L0 -66Z" fill="#a3151c"/>
+    <path d="M0 -52 L0 -80" stroke="#fff" stroke-width="1.2" opacity=".6"/></g>`;
+  svg.innerHTML=s}
+drawBoard($('board'),true);drawBoard($('logo'),false);
+
+/* ---------- checkout engine ---------- */
+const IMP=new Set([163,166,169,172,173,175,176,178,179]);
+const BOGEY=new Set([159,162,163,165,166,168,169]);
+const SET=[],DBL=[];
+for(let n=20;n>=1;n--)SET.push({l:'T'+n,v:3*n,p:n===20?0:n===19?.3:n>=17?1:1.5});
+for(let n=20;n>=1;n--)SET.push({l:String(n),v:n,p:n===20?.5:n===19?.6:1});
+SET.push({l:'25',v:25,p:2.5});
+const DP={20:0,16:0,18:.5,10:.6,8:.7,12:.8,14:1,6:1.2,4:1.4,2:2.2,1:3};
+for(let n=20;n>=1;n--)DBL.push({l:'D'+n,v:2*n,p:DP[n]??1.8});
+DBL.push({l:'Bull',v:50,p:1.1});
+const coCache={};
+function checkout(r,dO){
+  const key=r+(dO?'d':'s');if(key in coCache)return coCache[key];
+  const fin=dO?DBL:[...SET,...DBL],setup=[...SET,...DBL.map(d=>({...d,p:d.p+2}))];
+  const fb={};for(const f of fin)if(!fb[f.v]||f.p<fb[f.v].p)fb[f.v]=f;
+  let best=null;
+  if(fb[r])best=[fb[r]];
+  if(!best){let bp=1e9;for(const a of setup){const f=fb[r-a.v];if(f&&a.p+f.p<bp){bp=a.p+f.p;best=[a,f]}}}
+  if(!best){let bp=1e9;for(const a of setup)for(const b of setup){const f=fb[r-a.v-b.v];if(f&&a.p+b.p+f.p<bp){bp=a.p+b.p+f.p;best=a.v>=b.v?[a,b,f]:[b,a,f]}}}
+  return coCache[key]=best}
+const canCo=(r,dO)=>dO?(r>=2&&r<=170&&!BOGEY.has(r)):(r>=1&&r<=180&&!IMP.has(r));
+
+/* ---------- match helpers & stats ---------- */
+const nm=id=>S.players[id]?.name;
+const mName=(m,i)=>isBot(m.p[i])?m.n[i]:nm(m.p[i])||m.n[i];
+const legRem=(m,L)=>{const r=m.p.map(()=>m.st);for(const v of L.v)r[v.p]-=v.s;return r};
+const legsWon=m=>{const w=m.p.map(()=>0);for(const L of m.legs)if(L.w!=null)w[L.w]++;return w};
+const turn=m=>{const L=m.legs.at(-1),G=gOf(m);if(G==='kl')return klState(m,L).t;if(G==='sh'||G==='hv')return rgState(m,L).t;return(L.s+L.v.length)%m.p.length};
+const Z=()=>({pts:0,d:0,vis:0,f9p:0,f9d:0,c180:0,c140:0,c100:0,c60:0,lo:0,hi:0,best:0,coT:0,coH:0,lw:0,lp:0});
+function pStats(m,i){const o=Z();
+  for(const L of m.legs){if(!L.v.length)continue;o.lp++;let k=0,dl=0;
+    for(const v of L.v){if(v.p!==i)continue;const s=v.s;o.pts+=s;o.d+=v.d;dl+=v.d;o.vis++;
+      if(k<3){o.f9p+=s;o.f9d+=v.d}k++;
+      if(s===180)o.c180++;else if(s>=140)o.c140++;else if(s>=100)o.c100++;else if(s>=60)o.c60++;else o.lo++;
+      if(canCo(v.r,m.dO)){o.coT++;if(v.co)o.coH++}
+      if(v.co&&s>o.hi)o.hi=s}
+    if(L.w===i){o.lw++;if(!o.best||dl<o.best)o.best=dl}}
+  return o}
+const addS=(a,b)=>{for(const k in b){if(k==='hi')a.hi=Math.max(a.hi,b.hi);else if(k==='best'){if(b.best&&(!a.best||b.best<a.best))a.best=b.best}else a[k]+=b[k]}return a};
+const avg=o=>o.d?o.pts/o.d*3:NaN,f9=o=>o.f9d?o.f9p/o.f9d*3:NaN,coP=o=>o.coT?o.coH/o.coT*100:NaN;
+const matches=()=>Object.values(S.matches).filter(m=>m&&m.legs).sort((a,b)=>a.date-b.date);
+function agg(pid){const o=Z();o.m=0;o.mw=0;o.list=[];o.all=[];o.cmk=0;o.cdt=0;
+  for(const m of matches()){const i=m.p.indexOf(pid);if(i<0)continue;o.m++;if(m.w===i)o.mw++;o.all.push({m,i});
+    const G=m.g||'x01';
+    if(G==='x01'){const s=pStats(m,i);addS(o,s);o.list.push({m,i,a:avg(s)})}
+    else if(G==='cr'){const s=oStats(m,i);o.cmk+=s.mk;o.cdt+=s.d}}
+  return o}
+const dstr=t=>new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'});
+const tstr=t=>new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+
+/* ---------- storage ---------- */
+const q={},srv={};
+function persist(c,id){const k=c+'/'+id;q[k]=(q[k]||Promise.resolve()).then(()=>write(c,id))}
+async function write(c,id){
+  if(!db){LS.set('darts.data',S);return}
+  const o=S[c][id];
+  try{if(fb&&!await fbJoin())throw{code:'no_member'};o?await db.collection(c).doc(id).set(JSON.parse(JSON.stringify(o))):await db.collection(c).doc(id).delete()}
+  catch(e){const L=srv[c];if(L){if(L[id])S[c][id]=JSON.parse(JSON.stringify(L[id]));else delete S[c][id];render()}
+    toast(e?.code==='no_member'?'לא נשמר: כדי לשמור צריך את קוד הקבוצה':e?.code==='quota_exceeded'?'האחסון מלא – מחקו משחקים ישנים':'השמירה נכשלה, נסו שוב')}}
+function put(c,o){S[c][o.id]=o;persist(c,o.id)}
+function del(c,id){delete S[c][id];persist(c,id)}
+function playerByName(n){n=n.trim();const f=Object.values(S.players).find(p=>p.name.trim().toLowerCase()===n.toLowerCase());if(f)return f;const p={id:uid(),name:n,c:Date.now()};put('players',p);return p}
+const setSync=t=>{$('sync').textContent=t;if(fb&&!fbMember&&/משותפים/.test(t))$('sync').insertAdjacentHTML('beforeend',' צפייה בלבד במכשיר הזה. <button class="lnk" id="join" type="button">הזנת קוד קבוצה</button>')};
+/* shared website mode: Firebase, read by anyone, written by whoever entered the group code */
+let fb=null,fbMember=false,joinP=null;
+async function fbConnect(){
+  const B='https://www.gstatic.com/firebasejs/13.5.0/';
+  const[{initializeApp},F,A]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js'),import(B+'firebase-auth.js')]);
+  const app=initializeApp(window.FB_CONFIG),fs=F.getFirestore(app),auth=A.getAuth(app);
+  await auth.authStateReady?.();
+  const u=auth.currentUser||(await A.signInAnonymously(auth)).user;
+  fb={F,fs,uid:u.uid};
+  try{fbMember=(await F.getDoc(F.doc(fs,'members',u.uid))).exists()}catch{fbMember=false}
+  return{collection:c=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,c),cb,er),doc:id=>({set:o=>F.setDoc(F.doc(fs,c,id),o),delete:()=>F.deleteDoc(F.doc(fs,c,id))})})}}
+async function fbJoin(){
+  if(fbMember)return true;if(joinP)return joinP;
+  joinP=(async()=>{
+    for(let k=0;k<5;k++){
+      const pin=await modal('קוד הקבוצה',`<p>כדי לשמור משחקים צריך את קוד הקבוצה. מקבלים אותו ממי שהקים את האפליקציה, ומזינים אותו פעם אחת בכל מכשיר.</p><div class="field"><label for="pinIn">קוד</label><input type="text" id="pinIn" autocomplete="off" autocapitalize="off"></div><p class="err" id="pinE">${k?'הקוד שגוי, נסו שוב.':''}</p>`,[{t:'ביטול',v:null},{t:'אישור',c:'pri',v:()=>{const v=$('pinIn').value.trim();if(!v){$('pinE').textContent='הזינו את הקוד';return}return v}}]);
+      if(!pin)return false;
+      try{await fb.F.setDoc(fb.F.doc(fb.fs,'members',fb.uid),{pin,at:Date.now()});fbMember=true;setSync('כל הנתונים משותפים ונשמרים אוטומטית.');toast('מעולה, מעכשיו אפשר לשמור מהמכשיר הזה');return true}
+      catch(e){if(e?.code!=='permission-denied'){toast('אין חיבור כרגע, נסו שוב');return false}}}
+    return false})();
+  try{return await joinP}finally{joinP=null}}
+async function connect(){
+  let d=null;try{d=await window.claude?.use?.('db')}catch{}
+  if(!d&&window.FB_CONFIG){setSync('מתחבר…');try{d=await fbConnect()}catch(e){console.error(e);fb=null;setSync('אין חיבור למסד הנתונים המשותף כרגע. מה שתשמרו יישמר בדפדפן הזה בלבד.');return}}
+  if(!d){setSync('הנתונים נשמרים בדפדפן הזה בלבד.');return}
+  db=d;setSync('טוען נתונים…');
+  const tm=setTimeout(()=>setSync('אין חיבור לשרת כרגע – ייתכן שהנתונים המוצגים אינם עדכניים.'),10000);
+  const seen={};let ok=0;
+  for(const c of Object.keys(S)){
+    db.collection(c).onSnapshot(snap=>{
+      const m={};for(const x of snap.docs)m[x.id]=JSON.parse(JSON.stringify(x.data()));
+      if(!snap.metadata.fromCache&&!seen[c]){seen[c]=1;
+        const loc=(LS.get('darts.data')||{})[c]||{};
+        if(!fb)for(const id in loc)if(!m[id]&&loc[id]){m[id]=loc[id];db.collection(c).doc(id).set(loc[id]).catch(()=>{})}
+        if(++ok===Object.keys(S).length){clearTimeout(tm);if(!fb)LS.del('darts.data');setSync(fb?'כל הנתונים משותפים ונשמרים אוטומטית.':'כל הנתונים נשמרים אוטומטית.')}}
+      srv[c]=JSON.parse(JSON.stringify(m));S[c]=m;render()
+    },()=>{clearTimeout(tm);setSync('החיבור לנתונים נותק. רעננו את הדף מאוחר יותר.')});
+  }}
+
+/* ---------- ui helpers ---------- */
+function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms||2200)}
+/* caller: Claude voice when the page has it, the browser's speech otherwise */
+let voice=LS.get('darts.voice')||'off',ttsNs=null,sayQ=[];
+const ph=(en,he)=>{if(voice!=='off')sayQ.push(voice==='en'?en:he)};
+function sayFlush(){if(!sayQ.length)return;const t=sayQ.map(x=>/[.!?]$/.test(x)?x:x+'.').join(' ');sayQ=[];speak(t)}
+function synth(t){const s=window.speechSynthesis;if(!s)return;try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice==='en'?'en-GB':'he-IL';const v=s.getVoices().find(x=>x.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));if(v)u.voice=v;u.rate=1.05;s.speak(u)}catch{}}
+function speak(t){if(voice==='off')return;if(ttsNs){ttsNs.speak(t,{language:voice==='en'?'en':'he'}).catch(e=>{if(e?.code==='not_granted'){ttsNs=null;synth(t)}});return}synth(t)}
+function setVoice(v){voice=v;LS.set('darts.voice',v);const r=$('vc-'+v);if(r)r.checked=true;if(v!=='off'){ph('Caller on','הקריין פעיל');sayFlush()}else{try{ttsNs?.stop?.();window.speechSynthesis?.cancel()}catch{}}}
+function modal(title,body,btns){return new Promise(res=>{
+  const m=$('modal');
+  $('mBox').innerHTML=`<h3>${esc(title)}</h3><div>${body}</div><div class="acts">${btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
+  m.classList.add('on');($('mBox').querySelector('input')||$('mBox').querySelector('button')).focus();
+  const done=v=>{m.classList.remove('on');m.onclick=null;removeEventListener('keydown',kd,true);res(v)};
+  const pick=x=>{const v=typeof x.v==='function'?x.v():x.v;if(v!==undefined)done(v)};
+  m.onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(btns[+b.dataset.i]);else if(e.target===m)done(null)};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();done(null)}else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const x=btns.find(b=>b.c?.includes('pri'));if(x)pick(x)}};
+  addEventListener('keydown',kd,true)})}
+const confirmDo=(t,body,ok)=>modal(t,`<p>${body}</p>`,[{t:'ביטול',v:null},{t:ok,v:1,c:'pri'}]);
+function snap(){try{window.claude?.hot?.snapshot?.(()=>({cur,tr,trTab,rows,typed,selL,selP,lgSel:[...lgSel],inp:Object.fromEntries([...document.querySelectorAll('main input[id],main select[id]')].map(e=>[e.id,/checkbox|radio/.test(e.type)?e.checked:e.value]))}))}catch{}}
+function saveCur(){LS.set('darts.cur',cur);snap()}
+
+/* ---------- game flow ---------- */
+const GN={x01:'X01',cr:'קריקט',atc:'סביב השעון',sh:'שנגחאי',hv:'חצי-חצי',kl:'קילר'};
+const gOf=m=>m.g||'x01';
+const isBot=id=>typeof id==='string'&&id.startsWith('bot');
+const botLv=id=>isBot(id)?+id.slice(3)||5:0;
+const LV=[0,90,60,42,30,22,18,15,12.5,10,8];      /* aim spread (mm) per level */
+const LVA=[0,25,31,36,41,48,56,65,75,89,102];      /* about this 3-dart average */
+const botName=l=>'מחשב · רמה '+l;
+const lvOpts=sel=>[...Array(10)].map((_,i)=>`<option value="${i+1}"${i+1===sel?' selected':''}>רמה ${i+1} (ממוצע ${LVA[i+1]})</option>`).join('');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function go(v){if(location.hash!=='#'+v)location.hash='#'+v;route()}
+function newLeg(m,s){const L={s,v:[],w:null};if(gOf(m)==='kl'){const a=shuf([...Array(20)].map((_,i)=>i+1));L.nums=m.p.map((_,i)=>a[i])}return L}
+function startMatch(ps,o){
+  botTok++;
+  cur={id:uid(),date:Date.now(),g:o.g||'x01',p:ps.map(x=>x.id),n:ps.map(x=>x.name),st:o.st||501,L:o.L||1,dO:o.dO!==false,rn:o.rn||7,lv:o.lv||3,legs:[],w:null,done:false,lg:o.lg||null,fx:o.fx||null,cup:o.cup||null,ck:o.ck||null,bot:o.bot||0,lad:o.lad||0};
+  cur.legs.push(newLeg(cur,o.first||0));
+  typed='';LS.set('darts.last',ps.map(x=>isBot(x.id)?x.id:x.name));rows=null;saveCur();go('play')}
+function err(t){const d=$('disp');if(!d)return;d.classList.add('bad');d.innerHTML=`<span>${esc(t)}</span>`;clearTimeout(errT);errT=setTimeout(()=>{d.classList.remove('bad');updDisp()},1800)}
+function updDisp(){const d=$('disp');if(!d||d.classList.contains('bad'))return;d.innerHTML=typed?esc(typed):`<span class="ph">הזינו ניקוד ל${esc(mName(cur,turn(cur)))}</span>`}
+function after(){typed='';sayFlush();saveCur();renderPlay()}
+async function submit(s,bust){
+  if(!cur||cur.done||gOf(cur)!=='x01')return;
+  cur.pd=[];const L=cur.legs.at(-1),p=turn(cur),r=legRem(cur,L)[p];
+  const bv=()=>{toast('באסט – נשאר '+r);closeV(L,{p,s:0,d:3,r,b:1})};
+  if(bust)return bv();
+  if(!Number.isInteger(s)||s<0||s>180||IMP.has(s))return err('ניקוד לא אפשרי בסיבוב אחד');
+  if(s>r||(cur.dO&&r-s===1))return bv();
+  if(s===r){
+    const c=checkout(r,cur.dO);
+    if(!c||(cur.dO&&!canCo(r,true)))return err(`אי אפשר לסגור ${r} בסיבוב אחד`);
+    let d=3;
+    if(c.length<3){d=await modal('סגירה!',`<p>כמה חיצים נזרקו בסיבוב הסגירה של ${esc(mName(cur,p))}?</p>`,[...[1,2,3].filter(n=>n>=c.length).map(n=>({t:n===1?'חץ אחד':n+' חיצים',v:n,c:n===3?'pri':''})),{t:'ביטול',v:null}]);if(!d)return}
+    return closeV(L,{p,s,d,r,co:1},p)}
+  closeV(L,{p,s,d:3,r})}
+/* every finished visit goes through here */
+function closeV(L,v,win=null){
+  cur.pd=[];const G=gOf(cur),pre=G==='kl'?klState(cur,L):null;
+  L.v.push(v);
+  if(win==null&&(G==='sh'||G==='hv'))win=rgState(cur,L).win??null;
+  callV(L,v,win,pre);
+  if(win!=null)return winLeg(L,win);
+  after()}
+function winLeg(L,p){
+  L.w=p;const w=legsWon(cur),wn=mName(cur,p),n=cur.p.length;
+  if(w[p]>=cur.L){
+    const hum=cur.p.filter(id=>!isBot(id)&&S.players[id]),pre=hum.map(id=>achOf(id));
+    cur.done=true;cur.w=p;
+    if(cur.lad&&p===0){const pl=S.players[cur.p[0]];if(pl&&(pl.lad||1)<=cur.bot){cur.up=pl.lad||1;put('players',{...pl,lad:Math.min(11,cur.bot+1)})}}
+    ph(cur.L>1||n>2?'Game shot, and the match!':'Game shot!',`ניצחון ל${wn}!`);
+    saveMatch(hum,pre)}
+  else{cur.legs.push(newLeg(cur,(L.s+1)%n));ph('Game shot, and the leg!',`הלג ל${wn}`);toast(`הלג ל${wn}`+(n===2?` · \u2066${w[0]}–${w[1]}\u2069`:''))}
+  after()}
+function callV(L,v,win,pre){
+  const G=gOf(cur),n=cur.p.length;
+  if(G==='x01'){
+    if(v.b)ph('No score','באסט');
+    else if(win==null)ph(v.s===180?'One hundred and eighty!':v.s===0?'No score':String(v.s),v.s===180?'מאה ושמונים!':v.s===0?'אפס':String(v.s));
+    if(win==null){const q=turn(cur),r=legRem(cur,L)[q];if(r<=170&&canCo(r,cur.dO))ph(`You require ${r}`,`${mName(cur,q)}, נשאר ${r}`)}}
+  else if(G==='kl'){const b=klState(cur,L),msg=[];
+    for(let j=0;j<n;j++){
+      if(b.kil[j]&&!pre.kil[j]){msg.push(`${mName(cur,j)} הפך לרוצח`);ph('Killer!',`${mName(cur,j)} רוצח!`)}
+      if(pre.lives[j]>0&&b.lives[j]<=0){msg.push(`${mName(cur,j)} בחוץ`);ph('Player out!',`${mName(cur,j)} בחוץ`)}}
+    if(msg.length)toast(msg.join(' · '))}
+  else if(G==='sh'){if(win!=null&&rgState(cur,L).sh!=null){toast('שנגחאי!');ph('Shanghai!','שנגחאי!')}}
+  else if(G==='hv'){if(v.s<0){toast(`בלי פגיעה – הניקוד של ${mName(cur,v.p)} נחצה`);ph('Halve it!','חצי!')}}}
+
+/* cricket, around the clock, killer, shanghai and halve-it rules */
+const CRN=[20,19,18,17,16,15,25];
+function crHit(l){if(l==='BULL')return{n:25,m:2};if(l==='25')return{n:25,m:1};if(!l||l==='0')return null;const n=+l.replace(/^[TD]/,'');return CRN.includes(n)?{n,m:l[0]==='T'?3:l[0]==='D'?2:1}:null}
+function crState(m,L,p,ds){
+  const n=m.p.length,st={mk:m.p.map(()=>Object.fromEntries(CRN.map(x=>[x,0]))),pts:Array(n).fill(0)};
+  const ap=(q,l)=>{const h=crHit(l);if(!h)return;const use=Math.min(Math.max(0,3-st.mk[q][h.n]),h.m);st.mk[q][h.n]+=use;if(h.m>use&&st.mk.some((k,j)=>j!==q&&k[h.n]<3))st.pts[q]+=(h.m-use)*h.n};
+  for(const v of L.v)for(const l of v.ds||[])ap(v.p,l);
+  for(const l of ds||[])ap(p,l);
+  return st}
+const crWon=(st,p)=>CRN.every(n=>st.mk[p][n]>=3)&&st.pts.every((x,j)=>j===p||st.pts[p]>=x);
+const crMarks=ds=>(ds||[]).reduce((a,l)=>a+(crHit(l)?.m||0),0);
+const ATN=[...Array(20)].map((_,i)=>i+1).concat(25);
+const numOf=l=>l==='BULL'||l==='25'?25:l==='0'?0:+l.replace(/^[TD]/,'');
+const atcOk=(l,t)=>t===25?(l==='25'||l==='BULL'):numOf(l)===t;
+function atcIdx(L,p,ds){let i=0;const ap=l=>{if(i<21&&atcOk(l,ATN[i]))i++};for(const v of L.v)if(v.p===p)for(const l of v.ds||[])ap(l);for(const l of ds||[])ap(l);return i}
+const tgtName=t=>t===25?'בול':String(t);
+/* killer: hit your own double to become a killer, then doubles of others take their lives */
+function klState(m,L,ds){
+  const n=m.p.length,st={lives:Array(n).fill(m.lv||3),kil:Array(n).fill(false),t:L.s};
+  const ap=(p,l)=>{if(st.lives[p]<=0||l[0]!=='D')return;const num=+l.slice(1);
+    if(!st.kil[p]){if(L.nums[p]===num)st.kil[p]=true;return}
+    for(let j=0;j<n;j++)if(L.nums[j]===num&&st.lives[j]>0)st.lives[j]--};
+  let last=-1;for(const v of L.v){for(const l of v.ds||[])ap(v.p,l);last=v.p}
+  if(last>=0){let j=last;for(let k=0;k<n;k++){j=(j+1)%n;if(st.lives[j]>0)break}st.t=j}
+  for(const l of ds||[])ap(st.t,l);
+  return st}
+/* shanghai and halve-it: one target per round, most points wins, ties go to bull rounds */
+const HVT=[15,16,'D',17,'T',18,19,'B',20];
+const rgTargets=m=>gOf(m)==='sh'?[...Array(m.rn||7)].map((_,i)=>i+1):HVT;
+const rgName=t=>t==='D'?'דאבל':t==='T'?'טריפל':t==='B'?'בול':String(t);
+const rgAim=t=>t==='D'?'D20':t==='T'?'T20':t==='B'?'BULL':'T'+t;
+function rgHit(t,l){if(!l||l==='0')return false;if(t==='D')return l[0]==='D'||l==='BULL';if(t==='T')return l[0]==='T';if(t==='B')return l==='25'||l==='BULL';return numOf(l)===t}
+function rgState(m,L,ds){
+  const n=m.p.length,T=rgTargets(m),R=T.length,hv=gOf(m)==='hv';
+  const st={pts:Array(n).fill(hv?40:0),rs:m.p.map(()=>[]),sh:null,win:null,t:L.s,tg:T[0],rnd:0,R};
+  let E=null,q=[],rnd=0;
+  const fill=()=>{const ord=[...Array(n)].map((_,j)=>(L.s+j)%n);q=rnd<R?ord.map(p=>[p,T[rnd]]):ord.filter(p=>E.includes(p)).map(p=>[p,'B'])};
+  const endRound=()=>{rnd++;if(rnd>=R){const pool=E||m.p.map((_,j)=>j),mx=Math.max(...pool.map(j=>st.pts[j])),top=pool.filter(j=>st.pts[j]===mx);if(top.length===1){st.win=top[0];return}E=top}fill()};
+  const score=(p,t,d,full)=>{const hits=d.filter(l=>rgHit(t,l)),val=hits.reduce((a,l)=>a+parseL(l).v,0);
+    if(!hv&&typeof t==='number'&&['S','D','T'].every(k=>hits.some(l=>parseL(l).k===k)))st.sh=p;
+    if(hv&&full&&!hits.length&&rnd<R)st.pts[p]=Math.floor(st.pts[p]/2);else st.pts[p]+=val;return val};
+  fill();
+  for(const v of L.v){if(st.win!=null||!q.length)break;const[,t]=q.shift();const b=st.pts[v.p];score(v.p,t,v.ds||[],true);st.rs[v.p].push(st.pts[v.p]-b);
+    if(st.sh!=null){st.win=st.sh;break}if(!q.length)endRound()}
+  if(st.win==null&&q.length){const[p,t]=q[0];st.t=p;st.tg=t;st.rnd=rnd;if(ds&&ds.length)score(p,t,ds,false)}
+  return st}
+
+/* dart-by-dart entry */
+const parseL=l=>l==='BULL'?{l,v:50,k:'D'}:l==='0'?{l,v:0,k:'S'}:l[0]==='T'?{l,v:3*l.slice(1),k:'T'}:l[0]==='D'?{l,v:2*l.slice(1),k:'D'}:{l,v:+l,k:'S'};
+const showL=l=>l==='BULL'?'בול':l==='0'?'החטאה':l;
+const pendSum=()=>(cur?.pd||[]).reduce((a,d)=>a+d.v,0);
+function evalV(L,p,ds){
+  const G=gOf(cur);
+  if(G==='cr'){const st=crState(cur,L,p,ds);return{s:st.pts[p]-crState(cur,L,p,[]).pts[p],win:crWon(st,p)?p:null}}
+  if(G==='atc'){const i=atcIdx(L,p,ds);return{s:i-atcIdx(L,p,[]),win:i>=21?p:null}}
+  if(G==='kl'){const a=klState(cur,L),b=klState(cur,L,ds),al=b.lives.map((x,j)=>x>0?j:-1).filter(j=>j>=0);
+    return{s:a.lives.reduce((t,x,j)=>t+(j!==p?x-b.lives[j]:0),0),win:al.length===1?al[0]:null,stop:b.lives[p]<=0}}
+  const a=rgState(cur,L),b=rgState(cur,{...L,v:[...L.v,{p,ds}]});
+  return{s:b.pts[p]-a.pts[p],h:ds.filter(l=>rgHit(a.tg,l)).length,win:null}}
+function dart(h,x,y){
+  if(!cur||cur.done)return;
+  const G=gOf(cur),L=cur.legs.at(-1),p=turn(cur),pd=cur.pd||(cur.pd=[]);
+  pd.push({...h,x,y});const ds=pd.map(d=>d.l);
+  if(G==='x01'){
+    const r=legRem(cur,L)[p],sum=pendSum(),left=r-sum;
+    if(left<0||(cur.dO&&left===1)||(left===0&&cur.dO&&h.k!=='D')){toast('באסט – נשאר '+r);return closeV(L,{p,s:0,d:3,r,b:1,ds})}
+    if(left===0)return closeV(L,{p,s:sum,d:pd.length,r,co:1,ds},p);
+    if(pd.length===3)return closeV(L,{p,s:sum,d:3,r,ds});
+  }else{
+    const e=evalV(L,p,ds);
+    if(e.win!=null)return closeV(L,{p,s:e.s,h:e.h,d:pd.length,ds},e.win);
+    if(pd.length===3||e.stop)return closeV(L,{p,s:e.s,h:e.h,d:pd.length,ds});
+  }
+  saveCur();renderPlay()}
+function endVisit(){
+  if(!cur||cur.done)return;const pd=cur.pd||[],ds=pd.map(d=>d.l),G=gOf(cur),L=cur.legs.at(-1),p=turn(cur);
+  if(G==='x01')return closeV(L,{p,s:pendSum(),d:3,r:legRem(cur,L)[p],ds,e:1});
+  const e=evalV(L,p,ds);closeV(L,{p,s:e.s,h:e.h,d:3,ds,e:1},e.win)}
+function hitAt(x,y){
+  const r=Math.hypot(x,y);if(r>=88)return{l:'0',v:0,k:'S'};
+  if(r<6)return{l:'BULL',v:50,k:'D'};if(r<12)return{l:'25',v:25,k:'S'};
+  const a=Math.atan2(y,x)*180/Math.PI,n=ORDER[((Math.round((a+90)/18))%20+20)%20];
+  return r<46?{l:String(n),v:n,k:'S'}:r<58?{l:'T'+n,v:3*n,k:'T'}:r<76?{l:String(n),v:n,k:'S'}:{l:'D'+n,v:2*n,k:'D'}}
+function inputBoard(pd,lbl){
+  const rings=[[12,46,0],[46,58,1],[58,76,0],[76,88,1]];
+  let s=`<circle r="100" fill="#141414"/>`;
+  ORDER.forEach((n,i)=>{const c=(-90+i*18)*Math.PI/180,a1=c-Math.PI/20,a2=c+Math.PI/20;
+    for(const[r1,r2,ring]of rings){const f=ring?(i%2?'#00a05a':'#e6261f'):(i%2?'#f1e6c9':'#1b1b1b');s+=`<path class="sg" d="${sector(r1,r2,a1,a2)}" fill="${f}" stroke="#9a9a9a" stroke-width=".4"/>`}
+    s+=`<text x="${(94*Math.cos(c)).toFixed(1)}" y="${(94*Math.sin(c)).toFixed(1)}" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Heebo,Arial">${n}</text>`});
+  s+=`<circle class="sg" r="12" fill="#00a05a" stroke="#9a9a9a" stroke-width=".4"/><circle class="sg" r="6" fill="#e6261f" stroke="#9a9a9a" stroke-width=".4"/>`;
+  s+=pd.map((d,i)=>d.x==null?'':`<g class="mk" pointer-events="none"><circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="4.6"/><text x="${d.x.toFixed(1)}" y="${d.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${i+1}</text></g>`).join('');
+  return `<svg class="ib" viewBox="-101 -101 202 202" role="img" aria-label="${lbl||'לוח דארטס ללחיצה: לחצו על האזור שבו פגע החץ'}">${s}</svg>`}
+const boardPt=(sv,e)=>{const m=sv.getScreenCTM();return m?new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()):null};
+function saveMatch(hum,pre){
+  const m=JSON.parse(JSON.stringify(cur));delete m.done;delete m.pd;delete m.up;put('matches',m);
+  if(m.lg){const lg=S.leagues[m.lg],f=lg?.fx.find(f=>f.id===m.fx);
+    if(f){const w=legsWon(m),ai=m.p.indexOf(f.a);f.la=w[ai];f.lb=w[1-ai];f.m=m.id;put('leagues',lg)}}
+  if(m.cup){const t=S.cups[m.cup],x=t&&cupMatch(t,m.ck);
+    if(x){const w=legsWon(m),ia=m.p.indexOf(x.a),ib=m.p.indexOf(x.b);if(ia>=0&&ib>=0){t.res[m.ck]={w:m.p[m.w],la:w[ia],lb:w[ib],m:m.id};put('cups',t)}}}
+  newAch(hum,pre)}
+function newAch(hum,pre){
+  const nw=[];hum.forEach((id,k)=>{const a=achOf(id);for(const x of ACH)if(a.has(x.k)&&!pre[k].has(x.k))nw.push(`${nm(id)}: ${x.t}`)});
+  if(nw.length){setTimeout(()=>toast('הישג חדש! '+nw.join(' · '),5000),700);ph('New achievement!','הישג חדש!')}}
+function unsave(){
+  del('matches',cur.id);
+  const lg=cur.lg&&S.leagues[cur.lg],f=lg?.fx.find(f=>f.m===cur.id);
+  if(f){f.la=f.lb=f.m=null;put('leagues',lg)}
+  const t=cur.cup&&S.cups[cur.cup];if(t&&t.res[cur.ck]?.m===cur.id){delete t.res[cur.ck];put('cups',t)}
+  if(cur.up){const pl=S.players[cur.p[0]];if(pl)put('players',{...pl,lad:cur.up});cur.up=0}}
+function popVisit(){let L=cur.legs.at(-1);if(!L.v.length&&cur.legs.length>1){cur.legs.pop();L=cur.legs.at(-1)}if(!L.v.length)return null;const v=L.v.pop();L.w=null;return v}
+function undo(){
+  if(!cur)return;botTok++;
+  const botT=!cur.done&&isBot(cur.p[turn(cur)]);
+  if(cur.pd?.length&&!cur.done&&!botT){cur.pd.pop();saveCur();return renderPlay()}
+  if(botT)cur.pd=[];
+  if(cur.done){cur.done=false;cur.w=null;unsave()}
+  let v=popVisit();
+  while(v&&isBot(cur.p[v.p]))v=popVisit();
+  if(!v){after();return toast('אין מה לבטל')}
+  const bm=gOf(cur)!=='x01'||mode==='board';
+  cur.pd=bm&&v.ds?(v.e?v.ds:v.ds.slice(0,-1)).map(parseL):[];
+  after()}
+async function abandon(){
+  if(cur&&!cur.done&&cur.legs.some(L=>L.v.length)&&!await confirmDo('לסיים את המשחק?','המשחק לא הסתיים ולא יישמר בסטטיסטיקה.','סיים בלי לשמור'))return;
+  botTok++;cur=null;saveCur();render()}
+
+/* computer opponent: aims like a player, then the throw scatters around the aim */
+let botBusy=false,botTok=0;
+const gauss=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
+function aimXY(l){if(l==='BULL'||l==='25')return[0,0];const k=/^[TD]/.test(l)?l[0]:'S',n=+l.replace(/^[TD]/,''),a=(-90+ORDER.indexOf(n)*18)*Math.PI/180,r=k==='T'?103:k==='D'?166:135;return[r*Math.cos(a),r*Math.sin(a)]}
+const RM=[[0,0],[6.35,6],[15.9,12],[99,46],[107,58],[162,76],[170,88],[225,99]];
+function realHit(x,y){const r=Math.hypot(x,y),a=Math.atan2(y,x);let ir=99;
+  for(let i=1;i<RM.length;i++)if(r<=RM[i][0]){const[r0,i0]=RM[i-1],[r1,i1]=RM[i];ir=i0+(r-r0)/(r1-r0)*(i1-i0);break}
+  const ix=ir*Math.cos(a),iy=ir*Math.sin(a);return{h:hitAt(ix,iy),x:ix,y:iy}}
+function botAim(){
+  const G=gOf(cur),L=cur.legs.at(-1),p=turn(cur),ds=(cur.pd||[]).map(d=>d.l);
+  if(G==='x01'){const r=legRem(cur,L)[p]-pendSum();if(r<=170&&canCo(r,cur.dO)){const c=checkout(r,cur.dO);if(c)return c[0].l}return 'T20'}
+  if(G==='cr'){const st=crState(cur,L,p,ds),open=CRN.filter(n=>st.mk[p][n]<3);const n=open.length?open[0]:(CRN.find(n=>st.mk.some((k,j)=>j!==p&&k[n]<3))??20);return n===25?'BULL':'T'+n}
+  if(G==='atc'){const t=ATN[atcIdx(L,p,ds)];return t===25?'BULL':String(t)}
+  if(G==='kl'){const st=klState(cur,L,ds);if(!st.kil[p])return 'D'+L.nums[p];const o=cur.p.map((_,j)=>j).filter(j=>j!==p&&st.lives[j]>0).sort((a,b)=>st.lives[a]-st.lives[b]);return 'D'+L.nums[o[0]??p]}
+  return rgAim(rgState(cur,L,ds).tg)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const botTurn=()=>cur&&!cur.done&&isBot(cur.p[turn(cur)]);
+function botCheck(){if(botTurn()&&!botBusy)botPlay()}
+async function botPlay(){
+  botBusy=true;const tok=botTok,id=cur.id;
+  try{
+    await wait(800);
+    while(tok===botTok&&cur&&cur.id===id&&botTurn()){
+      const s=LV[botLv(cur.p[turn(cur)])]||20,[ax,ay]=aimXY(botAim()),h=realHit(ax+gauss()*s,ay+gauss()*s);
+      dart(h.h,h.x,h.y);
+      await wait(cur&&cur.pd?.length?650:1300)}
+  }finally{botBusy=false;if(tok!==botTok)botCheck()}}
+/* ---------- play view ---------- */
+function oStats(m,i){const o={d:0,mk:0,br:0,s:0,h:0,lw:0};for(const L of m.legs){for(const v of L.v){if(v.p!==i)continue;o.d+=v.d;const k=crMarks(v.ds);o.mk+=k;if(k>o.br)o.br=k;o.s+=v.s||0;o.h+=v.h||0}if(L.w===i)o.lw++}return o}
+function cmpRows(m){const G=gOf(m),I=m.p.map((_,i)=>i);
+  if(G==='x01'){const s=I.map(i=>pStats(m,i));return[['ממוצע 3 חיצים',s.map(avg),1],['ממוצע 9 ראשונים',s.map(f9),1],['180',s.map(x=>x.c180)],['140 ומעלה',s.map(x=>x.c140)],['100 ומעלה',s.map(x=>x.c100)],['סגירה גבוהה',s.map(x=>x.hi)],['הלג הטוב (חיצים)',s.map(x=>x.best),0,1],['אחוז סגירה',s.map(coP),0,0,'%'],['סה״כ חיצים',s.map(x=>x.d),0,2]]}
+  const o=I.map(i=>oStats(m,i)),pc=(a,b)=>b?a/b*100:NaN;
+  if(G==='cr')return[['סימונים לסיבוב (MPR)',o.map(x=>x.d?x.mk/x.d*3:NaN),2],['סימונים',o.map(x=>x.mk)],['נקודות',o.map(x=>x.s)],['הסיבוב הטוב (סימונים)',o.map(x=>x.br)],['סה״כ חיצים',o.map(x=>x.d),0,2]];
+  if(G==='atc')return[['אחוז פגיעה',o.map(x=>pc(x.s,x.d)),0,0,'%'],['פגיעות',o.map(x=>x.s)],['סה״כ חיצים',o.map(x=>x.d),0,2]];
+  if(G==='kl')return[['חיים שהורדו ליריבים',o.map(x=>x.s)],['לגים',o.map(x=>x.lw)],['סה״כ חיצים',o.map(x=>x.d),0,2]];
+  return[['פגיעות במטרה',o.map(x=>x.h)],['אחוז פגיעה',o.map(x=>pc(x.h,x.d)),0,0,'%'],...(G==='sh'?[['נקודות',o.map(x=>x.s)]]:[]),['סה״כ חיצים',o.map(x=>x.d),0,2]]}
+function cmpHtml(m){
+  const n=m.p.length,x=gOf(m)==='x01',rows=cmpRows(m);
+  const okv=v=>Number.isFinite(v)&&v>0;
+  const fv=(v,dec,low,suf)=>okv(v)?ltr((dec?fmt(v,dec===2?2:1):Math.round(v))+(suf||'')):(v===0&&!low?'0':'–');
+  const info=(vs,i,low)=>{const v=vs[i],val=vs.filter(okv),mx=Math.max(0,...val),mn=Math.min(...val),best=low===1?mn:mx;
+    return{w:!okv(v)?0:low===1?mn/v*100:mx?v/mx*100:0,top:low!==2&&okv(v)&&v===best&&val.filter(z=>z===best).length===1}};
+  const legs=`<div class="legs">${m.legs.filter(L=>L.w!=null).map((L,i)=>{const lv=L.v.filter(v=>v.p===L.w),d=lv.reduce((s,v)=>s+v.d,0);return `<div><b>לג ${i+1}</b><span>${esc(mName(m,L.w))}</span><span class="mute">${d} חיצים${x?' · סגירה '+(lv.at(-1)?.s??''):''}</span></div>`}).join('')}</div>`;
+  if(n>2)return `<div class="card scroll" style="max-width:980px"><table class="cmpt"><thead><tr><th></th>${m.p.map((_,i)=>`<th>${esc(mName(m,i))}</th>`).join('')}</tr></thead><tbody>${rows.map(([l,vs,dec,low,suf])=>`<tr><th>${l}</th>${vs.map((v,i)=>`<td class="${info(vs,i,low).top?'top':''}">${fv(v,dec,low,suf)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${legs}`;
+  const cell=(vs,i,dec,low,suf,side)=>{const c=info(vs,i,low);return `<div class="cv ${side}${c.top?' top':''}"><b>${fv(vs[i],dec,low,suf)}</b><div class="trk"><i style="width:${c.w.toFixed(1)}%"></i></div></div>`};
+  return `<div class="cmp"><div class="cr cmph"><div class="cv a">${esc(mName(m,0))}</div><div></div><div>${esc(mName(m,1))}</div></div>${rows.map(([l,vs,dec,low,suf])=>`<div class="cr">${cell(vs,0,dec,low,suf,'a')}<div class="lb">${l}</div>${cell(vs,1,dec,low,suf,'b')}</div>`).join('')}</div>${legs}`}
+const scoreLine=m=>{const w=legsWon(m);
+  if(m.p.length===2)return `<span class="${m.w===0?'w':''}">${esc(mName(m,0))}</span><b class="${m.w===0?'w':''}">${w[0]}</b><b>–</b><b class="${m.w===1?'w':''}">${w[1]}</b><span class="${m.w===1?'w':''}">${esc(mName(m,1))}</span>`;
+  return m.p.map((_,i)=>`<span class="${m.w===i?'w':''}">${esc(mName(m,i))} <b class="${m.w===i?'w':''}">${w[i]}</b></span>`).join('<span class="mute">·</span>')};
+const mk3=k=>`<i class="m${Math.min(k,3)}" aria-label="${k} סימונים">${k===1?'/':k>=2?'×':''}</i>`;
+const VC=['off','he','en'],VN={off:'קריין: כבוי',he:'קריין: עברית',en:'קריין: English'};
+function renderPlay(){
+  const g=$('game');
+  if(!cur){$('setup').hidden=false;g.innerHTML='';return}
+  $('setup').hidden=true;
+  const lg=cur.lg&&S.leagues[cur.lg],cup=cur.cup&&S.cups[cur.cup],G=gOf(cur),n=cur.p.length;
+  if(cur.done){
+    const wn=mName(cur,cur.w),bw=isBot(cur.p[cur.w]);
+    const lad=cur.lad?(cur.w===0?`<div class="ladmsg">${cur.bot>=10?'סיימת את כל הסולם! ניצחת את המחשב ברמה הגבוהה ביותר.':`ניצחת את רמה ${cur.bot}. נפתחה רמה ${cur.bot+1}.`}</div>`:`<div class="ladmsg lost">המחשב ברמה ${cur.bot} ניצח הפעם. אפשר לנסות שוב.</div>`):'';
+    const btn=lg||cup?`<button class="btn pri" data-a="toLeague">${lg?'חזרה לליגה':'חזרה לטורניר'}</button>`:cur.lad&&cur.w===0&&cur.bot<10?`<button class="btn pri" data-a="ladNext">לרמה ${cur.bot+1}</button>`:`<button class="btn pri" data-a="rematch">${cur.lad?'נסו שוב':'משחק חוזר'}</button>`;
+    g.innerHTML=`<h1>${bw?(n===2?'המחשב ניצח':esc(wn)+' ניצח'):'ניצחון ל'+esc(wn)}</h1><div class="res${n>2?' many':''}">${scoreLine(cur)}</div>${lad}
+    <div class="acts" style="margin:0 0 24px">${btn}${cur.lad?'<button class="btn" data-a="toTrain">לסולם</button>':''}<button class="btn" data-a="new">משחק חדש</button><button class="btn" data-a="undo">בטל זריקה אחרונה</button></div>
+    ${cmpHtml(cur)}`;return}
+  const L=cur.legs.at(-1),t=turn(cur),w=legsWon(cur),pd=cur.pd||[],ds=pd.map(d=>d.l),bm=G!=='x01'||mode==='board',botT=isBot(cur.p[t]);
+  const cst=G==='cr'?crState(cur,L,t,ds):null,kst=G==='kl'?klState(cur,L,ds):null,rst=G==='sh'||G==='hv'?rgState(cur,L,ds):null,rs0=rst&&(ds.length?rgState(cur,L):rst);
+  let bar='',side='';
+  const pl=cur.p.map((_,i)=>{
+    const lv=L.v.filter(v=>v.p===i),dl=lv.reduce((a,v)=>a+v.d,0)+(i===t?pd.length:0),last=lv.at(-1);let big,sub,out=false;
+    if(G==='x01'){const r=legRem(cur,L)[i]-(i===t?pendSum():0),c0=canCo(r,cur.dO)?checkout(r,cur.dO):null,c=c0&&c0.length<=(i===t?3-pd.length:3)?c0:null;
+      if(i===t&&c)bar=`<div class="cobar" dir="ltr">${c.map(x=>x.l).join(' · ')}</div>`;
+      big=r;sub=`ממוצע ${fmt(avg(pStats(cur,i)))} · ${dl} חיצים בלג${last?' · אחרון '+(last.b?'באסט':last.s):''}`}
+    else if(G==='cr'){const o=oStats(cur,i);big=cst.pts[i];sub=`MPR ${o.d?fmt(o.mk/o.d*3,2):'–'} · ${dl} חיצים בלג`}
+    else if(G==='atc'){const k=atcIdx(L,i,i===t?ds:[]);big=k>=21?'✓':tgtName(ATN[k]);sub=`יעד ${Math.min(k+1,21)} מתוך 21 · ${dl} חיצים בלג`}
+    else if(G==='kl'){big=kst.lives[i];out=big<=0;sub=out?'בחוץ':`מספר ${L.nums[i]} · ${kst.kil[i]?'רוצח':'עוד לא רוצח'}`}
+    else{big=rst.pts[i];sub=`${lv.reduce((a,v)=>a+(v.h||0),0)} פגיעות במטרה · ${dl} חיצים בלג`}
+    return `<div class="pl${i===t?' on':''}${out?' out':''}"><span class="arw"></span><div class="nm"><b>${esc(mName(cur,i))}</b><span class="sub">${sub}</span></div><div class="lgw" aria-label="${w[i]} לגים"><small>לגים</small>${w[i]}</div><div class="rem"${G==='kl'?` aria-label="${big} חיים"`:''}>${big}</div></div>`}).join('');
+  if(G==='cr')side=n===2?`<div class="card crt"><div class="crr crh"><span>${esc(mName(cur,0))}</span><b></b><span>${esc(mName(cur,1))}</span></div>${CRN.map(x=>`<div class="crr${cst.mk[0][x]>=3&&cst.mk[1][x]>=3?' cl':''}"><span>${mk3(cst.mk[0][x])}</span><b>${x===25?'בול':x}</b><span>${mk3(cst.mk[1][x])}</span></div>`).join('')}</div>`
+    :`<div class="card crt scroll"><div class="crm" style="--n:${n}"><span></span>${cur.p.map((_,i)=>`<span class="h${i===t?' on':''}">${esc(mName(cur,i))}</span>`).join('')}${CRN.map(x=>{const cl=cst.mk.every(k=>k[x]>=3)?' cl':'';return `<b class="${cl}">${x===25?'בול':x}</b>${cst.mk.map(k=>`<span class="${cl}">${mk3(k[x])}</span>`).join('')}`}).join('')}</div></div>`;
+  if(G==='atc')side=`<div class="card">${cur.p.map((_,i)=>{const k=atcIdx(L,i,i===t?ds:[]);return `<h3>${esc(mName(cur,i))}</h3><div class="atc">${ATN.map((x,j)=>`<span class="${j<k?'ok':j===k?'now':''}">${tgtName(x)}</span>`).join('')}</div>`}).join('')}</div>`;
+  if(G==='kl'){bar=`<div class="cobar">${kst.kil[t]?'רוצח · פגעו בדאבל של יריב':`מטרה: ${ltr('D'+L.nums[t])} כדי להפוך לרוצח`}</div>`;
+    side=`<div class="card"><h3>שחקנים</h3><div class="kls">${cur.p.map((_,i)=>`<div class="kl${i===t?' on':''}${kst.lives[i]<=0?' out':''}"><b dir="ltr">D${L.nums[i]}</b><span class="kn">${esc(mName(cur,i))}${kst.kil[i]?' <em>רוצח</em>':''}</span><span class="lv" role="img" aria-label="${kst.lives[i]} חיים">${[...Array(cur.lv||3)].map((_,k)=>`<i class="${k<kst.lives[i]?'f':''}"></i>`).join('')}</span></div>`).join('')}</div></div>`}
+  if(rst){const T=rgTargets(cur);bar=`<div class="cobar">${rst.rnd>=rst.R?'הכרעה · ':`סיבוב ${rst.rnd+1} מתוך ${rst.R} · `}מטרה: ${rgName(rst.tg)}</div>`;
+    side=`<div class="card"><h3>מטרות</h3><div class="atc">${T.map((x,j)=>`<span class="${j<rst.rnd?'ok':j===rst.rnd?'now':''}">${rgName(x)}</span>`).join('')}</div>${G==='hv'?'<p class="mute" style="margin:0;font-size:14px">סיבוב בלי אף פגיעה במטרה חוצה את הניקוד.</p>':'<p class="mute" style="margin:0;font-size:14px">יחיד, דאבל וטריפל של המספר באותו סיבוב = שנגחאי, ניצחון מיידי.</p>'}</div>`}
+  const rows=[];for(const v of L.v){let r=rows.at(-1);if(!r||r[v.p]!==undefined)rows.push(r={});r[v.p]=v}
+  const cellv=v=>{if(!v)return'';const d=v.ds?`<span class="ds" dir="ltr">${v.ds.map(showL).join(' · ')}</span>`:'';
+    if(G==='x01')return(v.b?`<span class="bust">באסט</span> <span class="mute">${v.r}</span>`:`<b>${v.s}</b> <span class="mute">${v.r-v.s}</span>`)+d;
+    if(G==='cr')return`<b>${v.s?'+'+v.s:crMarks(v.ds)}</b> <span class="mute">${v.s?'נקודות':'סימונים'}</span>`+d;
+    if(G==='kl')return`<b>${v.s}</b> <span class="mute">חיים הורדו</span>`+d;
+    if(G==='atc')return`<b>${v.s}</b> <span class="mute">פגיעות</span>`+d;
+    return(v.s<0?`<b>${ltr(v.s)}</b> <span class="mute">חצי</span>`:`<b>${v.s?'+'+v.s:0}</b> <span class="mute">נקודות</span>`)+d};
+  const vsum=G==='x01'?[pendSum(),'בסיבוב']:G==='cr'?[crMarks(ds),'סימונים']:G==='atc'?[atcIdx(L,t,ds)-atcIdx(L,t,[]),'פגיעות']:G==='kl'?[ds.filter(l=>l[0]==='D').length,'דאבלים']:[rst.pts[t]-rs0.pts[t],'נקודות'];
+  const meta=G==='x01'?`<span>${cur.st}</span><span>${cur.dO?'סגירה בדאבל':'סגירה חופשית'}</span>`:G==='sh'?`<span>שנגחאי · ${cur.rn} סיבובים</span>`:G==='kl'?`<span>קילר · ${cur.lv} חיים</span>`:`<span>${GN[G]}</span>`;
+  const vb=`<button class="btn" data-a="voice" aria-label="הקריין: לחצו כדי להחליף">${VN[voice]}</button>`;
+  g.innerHTML=`<div class="meta">${meta}<span>${cur.L===1?'לג אחד':'ראשון ל-'+cur.L+' לגים'}</span><span>לג ${cur.legs.length}</span>${lg?`<span>ליגה: ${esc(lg.name)}</span>`:''}${cup?`<span>טורניר: ${esc(cup.name)}</span>`:''}${cur.lad?'<span>סולם האלופים</span>':''}</div>
+  <div class="pls${n>2?' many':''}">${pl}</div>${bar}
+  <div class="play">
+    <div>
+      ${G==='x01'?`<div class="row" style="margin-bottom:12px"><span class="mute">הזנה:</span><button class="btn${mode==='board'?' on':''}" data-a="mBoard" aria-pressed="${mode==='board'}">לוח</button><button class="btn${mode==='pad'?' on':''}" data-a="mPad" aria-pressed="${mode==='pad'}">מספרים</button></div>`:''}
+      ${botT?`<p class="botmsg">${esc(mName(cur,t))} זורק…</p>`:''}
+      ${bm?`<div class="visit" aria-live="polite">${[0,1,2].map(k=>`<span class="${pd[k]?'f':k===pd.length?'nx':''}">${pd[k]?showL(pd[k].l):''}</span>`).join('')}<b>${vsum[0]<0?ltr(vsum[0]):vsum[0]}<small>${vsum[1]}</small></b></div>
+      ${inputBoard(pd)}
+      <div class="acts">${botT?'':`<button class="btn" data-a="miss">החטאה</button>`}<button class="btn" data-a="undo">בטל חץ</button>${pd.length&&!botT?`<button class="btn grn" data-a="endv">סיים סיבוב</button>`:''}${G==='x01'&&!botT?`<button class="btn" data-a="bust">באסט</button>`:''}<button class="btn" data-a="end">סיים משחק</button>${vb}</div>`:`<div class="disp" id="disp" aria-live="polite"></div>
+      <div class="quick">${[0,26,41,45,60,81,85,100,140,180].map(x=>`<button data-q="${x}">${x}</button>`).join('')}</div>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9].map(x=>`<button data-k="${x}">${x}</button>`).join('')}<button class="bk" data-k="b">מחק</button><button data-k="0">0</button><button class="ok" data-k="ok">אישור</button></div>
+      <div class="acts"><button class="btn" data-a="undo">בטל זריקה</button><button class="btn" data-a="bust">באסט</button><button class="btn" data-a="end">סיים משחק</button>${vb}</div>`}
+    </div>
+    <div>${side}<div class="card"><h3>לג ${cur.legs.length}</h3>${rows.length?`<div class="scroll"><table><thead><tr><th>סיבוב</th>${cur.p.map((_,i)=>`<th>${esc(mName(cur,i))}</th>`).join('')}</tr></thead><tbody>${rows.map((r,k)=>`<tr><td class="mute">${k+1}</td>${cur.p.map((_,i)=>`<td>${cellv(r[i])}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></div>`:`<p class="mute">${bm?'עוד לא נזרק אף חץ בלג הזה. לחצו על הלוח במקום שבו פגע כל חץ. מחוץ לטבעת הדאבל נחשב החטאה. אחרי 3 חיצים הסיבוב נרשם לבד.':'עוד לא נזרק אף חץ בלג הזה. אפשר להקליד גם מהמקלדת: ספרות, Enter לאישור, Backspace למחיקה.'}</p>`}</div></div>
+  </div>`;
+  updDisp();botCheck()}
+$('game').addEventListener('click',async e=>{
+  if(!cur)return;
+  const botT=botTurn();
+  const sv=e.target.closest('.ib');
+  if(sv){if(botT)return toast('עכשיו תור המחשב');const pt=boardPt(sv,e);if(pt)dart(hitAt(pt.x,pt.y),pt.x,pt.y);return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){const k=b.dataset.k;if(k==='b')typed=typed.slice(0,-1);else if(k==='ok'){if(typed)return submit(+typed);return err('הקלידו ניקוד')}else if(typed.length<3)typed=(typed==='0'?'':typed)+k;updDisp();snap();return}
+  if(b.dataset.q)return submit(+b.dataset.q);
+  const a=b.dataset.a;
+  if(botT&&/^(miss|endv|bust)$/.test(a))return;
+  if(a==='undo')undo();else if(a==='bust'){cur.pd=[];submit(0,true)}else if(a==='end')abandon();
+  else if(a==='miss')dart({l:'0',v:0,k:'S'});else if(a==='endv')endVisit();
+  else if(a==='mBoard'||a==='mPad'){mode=a==='mBoard'?'board':'pad';LS.set('darts.mode',mode);if(mode==='pad')cur.pd=[];typed='';saveCur();renderPlay()}
+  else if(a==='voice'){setVoice(VC[(VC.indexOf(voice)+1)%VC.length]);renderPlay()}
+  else if(a==='new'){cur=null;saveCur();render()}
+  else if(a==='rematch'){const o=cur,n=o.p.length;startMatch(o.p.map((id,i)=>({id,name:mName(o,i)})),{g:gOf(o),st:o.st,L:o.L,dO:o.dO,rn:o.rn,lv:o.lv,first:o.lad?0:(o.legs[0].s+1)%n,bot:o.bot,lad:o.lad})}
+  else if(a==='ladNext'){const o=cur,pl=S.players[o.p[0]];if(pl)startLadder(pl)}
+  else if(a==='toTrain'){cur=null;saveCur();go('train')}
+  else if(a==='toLeague'){selL=cur.lg||cur.cup;cur=null;saveCur();go('league')}});
+addEventListener('keydown',e=>{
+  if($('modal').classList.contains('on')||view!=='play'||!cur||cur.done||mode!=='pad'||gOf(cur)!=='x01'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(/^[0-9]$/.test(e.key)){if(typed.length<3)typed=(typed==='0'?'':typed)+e.key;updDisp();e.preventDefault()}
+  else if(e.key==='Backspace'){typed=typed.slice(0,-1);updDisp();e.preventDefault()}
+  else if(e.key==='Enter'&&typed&&(!e.target.closest('button')||e.target.closest('#game'))){submit(+typed);e.preventDefault()}});
+/* player rows in the setup */
+let rows=null;
+const GDESC={x01:'מורידים מ-301, 501 או 701 עד אפס בדיוק.',
+  cr:'סוגרים את 15 עד 20 ובול: 3 סימונים לכל מספר (דאבל = 2, טריפל = 3). סימונים נוספים במספר שיריב עוד לא סגר נותנים נקודות. מנצח מי שסגר הכול ולא מפגר בנקודות.',
+  atc:'מרוץ: פוגעים ב-1, אחר כך ב-2 וכן הלאה עד 20, ובסוף בבול. כל אזור של המספר נחשב. הראשון שמסיים מנצח.',
+  sh:'סיבוב לכל מספר: בסיבוב 1 זורקים על 1, בסיבוב 2 על 2, וכן הלאה. יחיד, דאבל וטריפל שווים פי 1, 2 ו-3. יחיד, דאבל וטריפל של המספר באותו סיבוב הם "שנגחאי" וניצחון מיידי. בסוף מנצח מי שצבר הכי הרבה, ובתיקו ממשיכים בסיבובי בול.',
+  hv:'Halve-It: בכל סיבוב מטרה אחרת (15, 16, דאבל כלשהו, 17, טריפל כלשהו, 18, 19, בול ו-20). מתחילים עם 40. פגיעות במטרה מוסיפות את ערכן, וסיבוב בלי אף פגיעה חוצה את הניקוד. בסוף מנצח מי שצבר הכי הרבה.',
+  kl:'כל שחקן מקבל מספר אקראי וכמה חיים. פוגעים בדאבל של המספר שלכם כדי להפוך ל"רוצח", ואז כל פגיעה בדאבל של יריב מורידה לו חיים. רוצח שפוגע בדאבל של עצמו מאבד חיים. האחרון שנשאר מנצח. הכי כיף עם 3 שחקנים ומעלה.'};
+function lastRows(){const last=LS.get('darts.last')||[];return(last.length>=2?last:['','']).slice(0,8).map(x=>x==='bot'?{v:'bot',l:5}:isBot(x)?{v:'bot',l:botLv(x)}:{v:'',want:x||''})}
+function fillSel(){
+  if(!rows)rows=lastRows();
+  const ps=Object.values(S.players).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+  for(const r of rows){if(!r.v&&r.want){const f=ps.find(p=>p.name===r.want);if(f){r.v=f.id;r.want=''}}if(r.v&&r.v!=='bot'&&r.v!=='new'&&!S.players[r.v])r.v='';if(!ps.length&&!r.v)r.v='new'}
+  const sig=ps.map(p=>p.id+':'+p.name).join('|')+'#'+rows.map(r=>r.v+'/'+(r.l||'')).join(','),box=$('plist');
+  if(box.dataset.sig!==sig){
+    box.innerHTML=rows.map((r,i)=>`<div class="prow"><span class="pno" aria-hidden="true">${i+1}</span><select data-ri="${i}" aria-label="שחקן ${i+1}">${ps.length?'<option value="">בחרו שחקן…</option>':''}${ps.map(p=>`<option value="${esc(p.id)}"${p.id===r.v?' selected':''}>${esc(p.name)}</option>`).join('')}<option value="bot"${r.v==='bot'?' selected':''}>מחשב</option><option value="new"${r.v==='new'?' selected':''}>+ שחקן חדש</option></select>${r.v==='new'?`<input type="text" data-rn="${i}" autocomplete="off" placeholder="שם השחקן החדש" aria-label="שם שחקן ${i+1} החדש" value="${esc(r.n||'')}">`:''}${r.v==='bot'?`<select data-rl="${i}" aria-label="רמת המחשב, שחקן ${i+1}">${lvOpts(r.l||5)}</select>`:''}${rows.length>2?`<button class="btn x" data-rx="${i}" aria-label="הסרת שחקן ${i+1}">✕</button>`:''}</div>`).join('');
+    box.dataset.sig=sig}
+  $('addP').hidden=rows.length>=8;
+  const fs=$('fsSeg');if(+fs.dataset.n!==rows.length){const was=document.querySelector('[name=fs]:checked')?.value||'0';
+    fs.innerHTML=rows.map((_,i)=>`<input type="radio" name="fs" id="fs${i}" value="${i}"><label for="fs${i}">שחקן ${i+1}</label>`).join('')+'<input type="radio" name="fs" id="fsr" value="r"><label for="fsr">הגרלה</label>';
+    (fs.querySelector(`[value="${was}"]`)||fs.querySelector('[value="0"]')).checked=true;fs.dataset.n=rows.length}
+  const G=document.querySelector('[name=gt]:checked').value;$('x01o').hidden=G!=='x01';$('sho').hidden=G!=='sh';$('klo').hidden=G!=='kl';$('gDesc').textContent=GDESC[G]}
+$('plist').addEventListener('change',e=>{const t=e.target,d=t.dataset;$('setErr').textContent='';
+  if(d.ri!=null){rows[+d.ri].v=t.value;fillSel();snap();if(t.value==='new')$('plist').querySelector(`[data-rn="${d.ri}"]`)?.focus()}
+  else if(d.rl!=null){rows[+d.rl].l=+t.value;fillSel();snap()}});
+$('plist').addEventListener('input',e=>{const d=e.target.dataset;if(d.rn!=null){rows[+d.rn].n=e.target.value;snap()}});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(!b)return;rows.splice(+b.dataset.rx,1);fillSel();snap();$('addP').focus()});
+$('addP').onclick=()=>{if(rows.length>=8)return;rows.push({v:Object.keys(S.players).length?'':'new'});fillSel();snap();$('plist').querySelector(`[data-ri="${rows.length-1}"]`)?.focus()};
+document.querySelectorAll('[name=gt]').forEach(r=>r.addEventListener('change',fillSel));
+$('go').onclick=()=>{
+  const se=$('setErr');se.textContent='';const ps=[];
+  for(const[i,r]of rows.entries()){
+    if(r.v==='bot'){const l=r.l||5;ps.push({id:'bot'+l,name:botName(l)});continue}
+    if(r.v==='new'){const x=(r.n||'').trim();if(!x)return se.textContent=`הזינו שם לשחקן ${i+1}`;ps.push({name:x});continue}
+    const p=S.players[r.v];if(!p)return se.textContent=`בחרו את שחקן ${i+1}`;ps.push(p)}
+  const key=x=>x.id&&isBot(x.id)?x.id:x.name.trim().toLowerCase();
+  if(new Set(ps.map(key)).size<ps.length)return se.textContent=ps.filter(x=>x.id&&isBot(x.id)).length>new Set(ps.filter(x=>x.id&&isBot(x.id)).map(x=>x.id)).size?'לכל מחשב צריך לבחור רמה אחרת':'כל שחקן יכול להופיע רק פעם אחת';
+  if(ps.every(x=>x.id&&isBot(x.id)))return se.textContent='צריך לפחות שחקן אחד שאינו מחשב';
+  const fr=document.querySelector('[name=fs]:checked')?.value||'0',first=fr==='r'?Math.floor(Math.random()*ps.length):Math.min(+fr,ps.length-1);
+  const real=ps.map(x=>x.id?x:playerByName(x.name));
+  startMatch(real,{g:document.querySelector('[name=gt]:checked').value,st:+document.querySelector('[name=st]:checked').value,L:+$('legs').value,dO:$('dO').checked,rn:+$('shR').value,lv:+$('klL').value,first});
+  if(fr==='r')toast('בהגרלה עלה: '+real[first].name)};
+/* ---------- training ---------- */
+let tr=null;
+const DR={
+  atc:{n:'סביב השעון',low:1,unit:'חיצים',o:'m',opts:[['any','כל אזור במספר'],['D','דאבלים בלבד'],['T','טריפלים בלבד']]},
+  b27:{n:'Bob’s 27',unit:'נקודות',o:'m',opts:[['std','רגיל']]},
+  tgt:{n:'אימון מטרה',unit:'פגיעות',o:'t',opts:[['T20','T20'],['T19','T19'],['T18','T18'],['D20','D20'],['D16','D16'],['D8','D8'],['BULL','בול'],['25','25 או בול'],['20','20 בכל אזור']]},
+  co:{n:'אימון סגירות',unit:'הצלחות',o:'r',opts:[['lo','2 עד 40'],['mid','41 עד 100'],['hi','101 עד 170'],['all','2 עד 170']]}};
+const RNG={lo:[2,40],mid:[41,100],hi:[101,170],all:[2,170]};
+const optLbl=(k,v)=>DR[k].opts.find(o=>o[0]===v)?.[1]||v;
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+function drill(t){
+  const ds=t.ds.map(d=>d.l),n=ds.length,v=t.o.v;
+  if(t.k==='atc'){
+    const ok=(l,tg)=>{if(tg===25)return v==='D'?l==='BULL':(l==='25'||l==='BULL');if(numOf(l)!==tg||l==='0')return false;return v==='any'||l[0]===v};
+    let i=0,hits=0;for(const l of ds)if(i<21&&ok(l,ATN[i])){i++;hits++}
+    const tg=ATN[i];
+    return{done:i>=21,res:n,prompt:i>=21?'':tg===25?(v==='D'?'בול':'25 / בול'):(v==='any'?'':v)+tg,info:`מספר ${Math.min(i+1,21)} מתוך 21`,figs:[['חיצים',n],['פגיעות',hits],['אחוז פגיעה',pct(hits,n)]],vis:n%3,
+      side:`<div class="atc">${ATN.map((x,j)=>`<span class="${j<i?'ok':j===i?'now':''}">${tgtName(x)}</span>`).join('')}</div>`}}
+  if(t.k==='b27'){
+    let sc=27,k=0,out=false;const rounds=[];
+    while(k<21&&!out){const d3=ds.slice(k*3,k*3+3);if(d3.length<3)break;const tl=k<20?'D'+(k+1):'BULL',val=k<20?2*(k+1):50,h=d3.filter(l=>l===tl).length;sc+=h?h*val:-val;if(sc<=0){sc=0;out=true}rounds.push([tl,h,sc]);k++}
+    const tl=k<20?'D'+(k+1):'BULL';
+    return{done:out||k>=21,res:sc,prompt:showL(tl),info:`סיבוב ${Math.min(k+1,21)} מתוך 21 · ניקוד ${sc}`,figs:[['ניקוד',sc],['דאבלים שנפגעו',rounds.reduce((a,r)=>a+r[1],0)],['סיבובים',rounds.length+(out?' (נפסל)':'')]],vis:n-k*3,
+      side:`<div class="scroll"><table><thead><tr><th>מטרה</th><th>פגיעות</th><th>ניקוד</th></tr></thead><tbody>${rounds.map(r=>`<tr><td>${showL(r[0])}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).reverse().join('')}</tbody></table></div>`}}
+  if(t.k==='tgt'){
+    const ok=l=>v==='20'?numOf(l)===20&&l!=='0':v==='25'?(l==='25'||l==='BULL'):l===v;
+    const hits=ds.filter(ok).length,pts=ds.reduce((a,l)=>a+parseL(l).v,0);
+    const per=[...Array(10)].map((_,r)=>ds.slice(r*3,r*3+3)).filter(x=>x.length);
+    return{done:n>=30,res:hits,prompt:v==='20'?'20':v==='25'?'25 / בול':showL(v),info:`חץ ${Math.min(n+1,30)} מתוך 30 · ${hits} פגיעות`,figs:[['פגיעות',hits+' / '+n],['אחוז פגיעה',pct(hits,n)],['ממוצע 3 חיצים',n?fmt(pts/n*3):'–']],vis:n%3,
+      side:`<div class="bars">${per.map((x,r)=>{const h=x.filter(ok).length;return `<div class="br"><span>סיבוב ${r+1}</span><div class="trk"><i style="width:${h/3*100}%"></i></div><span class="n">${h}/${x.length}</span></div>`}).join('')}</div>`}}
+  /* checkout practice */
+  const list=t.o.list;let ci=0,rem=list[0],dj=0,succ=0;const out=[];
+  for(const l of ds){if(ci>=list.length)break;const h=parseL(l);rem-=h.v;dj++;
+    const fin=r=>{out.push([list[ci],r]);ci++;dj=0;rem=list[ci]};
+    if(rem===0&&h.k==='D'){succ++;fin(1)}else if(rem<=1)fin(0);else if(dj===3)fin(0)}
+  const c=ci<list.length?checkout(rem,true):null;
+  return{done:ci>=list.length,res:succ,prompt:ci<list.length?String(rem):'',sug:c&&c.length<=3-dj?c.map(x=>x.l).join(' · '):'',info:`סגירה ${Math.min(ci+1,list.length)} מתוך ${list.length} · ${succ} הצלחות`,figs:[['הצלחות',succ+' / '+list.length],['אחוז הצלחה',pct(succ,out.length)],['חיצים',n]],vis:dj,
+    side:`<div class="cos">${list.map((x,j)=>`<span class="${j<out.length?(out[j][1]?'ok':'no'):j===ci?'now':''}">${x}</span>`).join('')}</div>`}}
+const sessions=()=>Object.values(S.sessions).filter(s=>s&&s.k).sort((a,b)=>a.date-b.date);
+const recs=(pid,k,v)=>sessions().filter(s=>s.pid===pid&&s.k===k&&s.v===v);
+function bestOf(list,k){if(!list.length)return null;return list.reduce((b,s)=>DR[k].low?(s.res<b.res?s:b):(s.res>b.res?s:b))}
+function trPid(){const v=$('tP').value;if(v&&v!=='new')return S.players[v]?v:null;const n=$('tPn').value.trim();if(!n)return null;const p=playerByName(n);$('tP').dataset.sig='';tpWant=p.id;fillTP();return p.id}
+let tpWant='',trTab=LS.get('darts.trTab')||'lad';
+const TT=['lad','free','atc','b27','tgt','co'];
+function showTab(k,focus){if(!TT.includes(k))k='lad';trTab=k;LS.set('darts.trTab',k);
+  for(const x of TT){const on=x===k,b=$('tt-'+x);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('tp-'+x).hidden=!on}
+  const b=$('tt-'+k);if(focus)b.focus();b.scrollIntoView({block:'nearest',inline:'nearest'});snap()}
+function fillTP(){
+  const ps=Object.values(S.players).sort((a,b)=>a.name.localeCompare(b.name,'he')),sig=ps.map(p=>p.id+':'+p.name).join('|'),sel=$('tP');
+  if(sel.dataset.sig!==sig){const keep=sel.value&&sel.value!=='new'?sel.value:tpWant||LS.get('darts.tp')||'';
+    sel.innerHTML=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+'<option value="new">+ שחקן חדש</option>';
+    sel.dataset.sig=sig;sel.value=[...sel.options].some(o=>o.value===keep)?keep:(ps[0]?.id||'new')}
+  $('tPn').hidden=sel.value!=='new'}
+function startLadder(pl){const lv=Math.min(10,pl.lad||1);startMatch([pl,{id:'bot'+lv,name:botName(lv)}],{g:'x01',st:501,L:2,dO:true,first:0,bot:lv,lad:1})}
+function renderTrain(){
+  fillTP();
+  if(tr){$('trHome').hidden=true;$('trRun').innerHTML=trRunHtml();return}
+  $('trHome').hidden=false;$('trRun').innerHTML='';showTab(trTab);
+  const pid=$('tP').value,pl=S.players[pid],lad=pl?Math.min(11,pl.lad||1):1;
+  $('ladBar').innerHTML=[...Array(10)].map((_,i)=>`<span class="${i+1<lad?'ok':i+1===lad?'now':''}"><b>${i+1}</b><small>~${LVA[i+1]}</small></span>`).join('');
+  $('ladTxt').textContent=!pl?'בחרו שחקן כדי לראות את ההתקדמות.':lad>10?'כל הכבוד! ניצחת את כל 10 הרמות.':`הרמה הבאה: ${lad}. המחשב ברמה הזו מגיע לממוצע של בערך ${LVA[lad]} נקודות לסיבוב.`;
+  $('ladGo').textContent=lad>10?'שחק שוב ברמה 10':'שחק ברמה '+lad;
+  for(const k in DR){const v=$('o-'+k).value,l=pl?recs(pid,k,v):[],b=bestOf(l,k),last=l.at(-1),mx=Math.max(1,...l.map(s=>Math.abs(s.res)));
+    $('r-'+k).innerHTML=l.length?`<div class="recs"><span>שיא <b>${b.res}</b></span><span>אחרון <b>${last.res}</b></span><span>${l.length} אימונים</span></div><div class="spark" aria-hidden="true">${l.slice(-12).map(s=>`<i style="height:${Math.max(6,Math.abs(s.res)/mx*100)}%"></i>`).join('')}</div>`:'<p class="mute" style="margin:0">עוד אין תוצאות במסלול הזה.</p>'}}
+function trRunHtml(){
+  const st=drill(tr),P=S.players[tr.pid],d=DR[tr.k];
+  const head=`<div class="meta"><span>${d.n}</span><span>${esc(optLbl(tr.k,tr.o.v))}</span><span>${esc(P?.name||'')}</span></div>`;
+  if(st.done){const l=recs(tr.pid,tr.k,tr.o.v),b=bestOf(l,tr.k),isBest=b&&b.id===tr.id;
+    return `${head}<h1>${d.n}: ${st.res} ${d.unit}</h1>${isBest&&l.length>1?'<div class="ladmsg">שיא אישי חדש!</div>':''}
+    <div class="figs">${st.figs.map(([a,b],i)=>`<div class="fig${i?'':' r'}"><b>${b}</b><span>${a}</span></div>`).join('')}${b?`<div class="fig"><b>${b.res}</b><span>השיא שלך</span></div>`:''}</div>
+    <div class="acts"><button class="btn pri" data-t="again">שוב</button><button class="btn" data-t="undo">בטל חץ אחרון</button><button class="btn" data-t="home">לכל האימונים</button></div>
+    <div class="card" style="margin-top:20px">${st.side}</div>`}
+  const vis=tr.ds.slice(tr.ds.length-st.vis);
+  return `${head}<div class="ttop"><div class="tgt"><small>${tr.k==='co'?'לסגור':'מטרה'}</small><b dir="ltr">${esc(st.prompt)}</b></div><div class="tinfo"><b>${st.info}</b>${st.sug?`<span class="cobar" dir="ltr">${st.sug}</span>`:''}</div></div>
+  <div class="play"><div>
+    <div class="visit">${[0,1,2].map(k=>`<span class="${vis[k]?'f':k===vis.length?'nx':''}">${vis[k]?showL(vis[k].l):''}</span>`).join('')}<b>${tr.ds.length}<small>חיצים</small></b></div>
+    ${inputBoard(vis)}
+    <div class="acts"><button class="btn" data-t="miss">החטאה</button><button class="btn" data-t="undo">בטל חץ</button><button class="btn" data-t="quit">סיים אימון</button></div>
+  </div><div class="card"><h3>התקדמות</h3>${st.side}</div></div>`}
+function saveTr(){LS.set('darts.tr',tr);snap()}
+function trDart(l,x,y){if(!tr)return;if(drill(tr).done)return;tr.ds.push({l,x,y});
+  const st=drill(tr);if(st.done){const pre=[achOf(tr.pid)];put('sessions',{id:tr.id,date:Date.now(),pid:tr.pid,k:tr.k,v:tr.o.v,res:st.res,n:tr.ds.length});newAch([tr.pid],pre);sayFlush()}
+  saveTr();renderTrain()}
+function startDrill(k){
+  const pid=trPid();if(!pid)return $('trErr').textContent='בחרו שחקן או הזינו שם';
+  $('trErr').textContent='';LS.set('darts.tp',pid);
+  const v=$('o-'+k).value,o={v};
+  if(k==='co'){const[a,b]=RNG[v];o.list=[];while(o.list.length<10){const r=a+Math.floor(Math.random()*(b-a+1));if(canCo(r,true))o.list.push(r)}}
+  tr={id:uid(),k,pid,o,ds:[],date:Date.now()};saveTr();renderTrain();scrollTo(0,0)}
+$('v-train').addEventListener('click',async e=>{
+  const sv=e.target.closest('.ib');
+  if(sv&&tr){const pt=boardPt(sv,e);if(pt)trDart(hitAt(pt.x,pt.y).l,pt.x,pt.y);return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tt)return showTab(d.tt);
+  if(d.dr)return startDrill(d.dr);
+  if(d.t==='miss')trDart('0');
+  else if(d.t==='undo'){if(!tr?.ds.length)return;if(drill(tr).done)del('sessions',tr.id);tr.ds.pop();saveTr();renderTrain()}
+  else if(d.t==='again'){const k=tr.k,v=tr.o.v;tr=null;$('o-'+k).value=v;startDrill(k)}
+  else if(d.t==='home'){tr=null;saveTr();renderTrain()}
+  else if(d.t==='quit'){if(tr.ds.length&&!await confirmDo('לסיים את האימון?','האימון לא הושלם ולא יישמר.','סיים'))return;tr=null;saveTr();renderTrain()}
+  else if(b.id==='ladGo'){const pid=trPid();if(!pid)return $('trErr').textContent='בחרו שחקן או הזינו שם';LS.set('darts.tp',pid);startLadder(S.players[pid])}
+  else if(b.id==='bGo'){const pid=trPid();if(!pid)return $('trErr').textContent='בחרו שחקן או הזינו שם';LS.set('darts.tp',pid);
+    const lv=+$('bL').value,[g,st]=$('bG').value.split('-');startMatch([S.players[pid],{id:'bot'+lv,name:botName(lv)}],{g,st:+st||501,L:+$('bLegs').value,dO:true,first:0})}});
+document.querySelector('#v-train .tabs').addEventListener('keydown',e=>{
+  const i=TT.indexOf(trTab),k={ArrowLeft:i+1,ArrowRight:i-1,Home:0,End:TT.length-1}[e.key];
+  if(k==null)return;e.preventDefault();showTab(TT[(k+TT.length)%TT.length],true)});
+$('tP').addEventListener('change',()=>{tpWant=$('tP').value;$('trErr').textContent='';fillTP();if($('tP').value==='new')$('tPn').focus();else{LS.set('darts.tp',$('tP').value);renderTrain()}});
+for(const k in DR){$('o-'+k).innerHTML=DR[k].opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');$('o-'+k).addEventListener('change',renderTrain)}
+$('bL').innerHTML=lvOpts(3);
+
+/* ---------- league ---------- */
+function roundRobin(ids,twice){
+  let a=[...ids];if(a.length%2)a.push(null);const n=a.length,rounds=[];
+  for(let r=0;r<n-1;r++){const pr=[];for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x&&y)pr.push(r%2&&i===0?[y,x]:[x,y])}rounds.push(pr);a=[a[0],a[n-1],...a.slice(1,n-1)]}
+  const all=twice?[...rounds,...rounds.map(r=>r.map(([x,y])=>[y,x]))]:rounds;
+  return all.flatMap((r,ri)=>r.map(([x,y])=>({id:uid(),r:ri+1,a:x,b:y,la:null,lb:null,m:null})))}
+const pn=id=>isBot(id)?botName(id.slice(3)):nm(id)||'שחקן';
+function standings(lg){
+  const r={};for(const id of lg.p)r[id]={id,P:0,W:0,L:0,LF:0,LA:0,pts:0,s:Z()};
+  for(const f of lg.fx){if(f.la==null)continue;const A=r[f.a],B=r[f.b];if(!A||!B)continue;
+    A.P++;B.P++;A.LF+=f.la;A.LA+=f.lb;B.LF+=f.lb;B.LA+=f.la;
+    if(f.la>f.lb){A.W++;A.pts+=2;B.L++}else{B.W++;B.pts+=2;A.L++}
+    const m=f.m&&S.matches[f.m];if(m)for(const x of[A,B]){const i=m.p.indexOf(x.id);if(i>=0)addS(x.s,pStats(m,i))}}
+  return Object.values(r).sort((x,y)=>y.pts-x.pts||(y.LF-y.LA)-(x.LF-x.LA)||y.LF-x.LF||pn(x.id).localeCompare(pn(y.id),'he'))}
+/* knockout cups: the bracket is derived from the seeding and the stored results */
+function cupRounds(t){
+  let sl=t.seed.slice();const out=[];
+  for(let r=0;sl.length>1;r++){const ms=[],nx=[];
+    for(let k=0;k<sl.length/2;k++){const a=sl[2*k],b=sl[2*k+1],key=r+'-'+k,tbd=a==='?'||b==='?',res0=t.res[key],res=!tbd&&a&&b&&res0&&(res0.w===a||res0.w===b)?res0:null;
+      const w=tbd?null:a&&!b?a:b&&!a?b:res?res.w:null;
+      ms.push({key,r,k,a,b,res,w,bye:!tbd&&(!a||!b)});nx.push(w||(tbd||(a&&b)?'?':null))}
+    out.push(ms);sl=nx}
+  return out}
+const cupMatch=(t,key)=>cupRounds(t).flat().find(x=>x.key===key);
+const cupChamp=t=>{const w=cupRounds(t).at(-1)?.[0]?.w;return w&&w!=='?'?w:null};
+const cupDone=t=>cupRounds(t).flat().filter(x=>x.res).length;
+const rName=left=>left===1?'גמר':left===2?'חצי גמר':left===3?'רבע גמר':left===4?'שמינית גמר':'';
+function cupHtml(t){
+  const R=cupRounds(t),ch=cupChamp(t),slot=(id,won,sc)=>`<div class="${won?'wn':''}"><span>${id==='?'?'<i class="mute">ממתין למנצח</i>':id?esc(pn(id)):'<i class="mute">פטור</i>'}</span><b>${sc??''}</b></div>`;
+  return `<button class="btn" data-lb="1">→ כל התחרויות</button>
+  <h1 style="margin-top:16px">${esc(t.name)}</h1>
+  <div class="meta"><span>טורניר נוקאאוט</span><span>${t.st}</span><span>${t.dO?'סגירה בדאבל':'סגירה חופשית'}</span><span>${t.L===1?'לג אחד':'ראשון ל-'+t.L+' לגים'}</span><span>${t.p.length} שחקנים</span></div>
+  ${ch?`<div class="ladmsg">האלוף: ${esc(pn(ch))}</div>`:''}
+  <div class="brk">${R.map((ms,r)=>`<div class="bcol"><h3>${rName(R.length-r)||'סיבוב '+(r+1)}</h3><div class="bms">${ms.map(x=>!x.a&&!x.b?'':`<div class="bm${x.bye?' bye':''}">${slot(x.a,x.w&&x.w===x.a&&!x.bye,x.res?.la)}${slot(x.b,x.w&&x.w===x.b&&!x.bye,x.res?.lb)}${!x.bye&&x.a&&x.b&&x.a!=='?'&&x.b!=='?'?`<div class="acts">${x.res?(t.res[(x.r+1)+'-'+(x.k>>1)]?'':`<button class="btn" data-cr="${x.key}">ערוך</button>`):`<button class="btn grn" data-cp="${x.key}">שחק</button><button class="btn" data-cr="${x.key}">הזן תוצאה</button>`}</div>`:''}</div>`).join('')}</div></div>`).join('')}</div>
+  <div class="acts" style="margin-top:24px"><button class="btn" data-dl="1">מחק טורניר</button></div>`}
+function askRes(na,nb,L,la,lb,clr){
+  return modal('תוצאת משחק',`<p class="mute">לגים שניצח כל שחקן (המנצח מגיע ל-${L}).</p><div class="grid2"><div class="field"><label for="mrA">${esc(na)}</label><input type="number" id="mrA" min="0" max="${L}" inputmode="numeric" value="${la??''}"></div><div class="field"><label for="mrB">${esc(nb)}</label><input type="number" id="mrB" min="0" max="${L}" inputmode="numeric" value="${lb??''}"></div></div><p class="err" id="mrE"></p>`,
+    [{t:'ביטול',v:null},...(clr?[{t:'נקה תוצאה',v:'clear'}]:[]),{t:'שמור',c:'pri',v:()=>{const a=+$('mrA').value,b=+$('mrB').value;
+      if($('mrA').value===''||$('mrB').value===''||!Number.isInteger(a)||!Number.isInteger(b)||Math.max(a,b)!==L||Math.min(a,b)>=L||a<0||b<0){$('mrE').textContent=`שחקן אחד צריך ${L} לגים והשני פחות`;return}return[a,b]}}])}
+function renderLeague(){
+  const fm=document.querySelector('[name=lfm]:checked').value;$('lgTw').hidden=fm!=='lg';$('lfmD').textContent=fm==='lg'?'כל אחד נגד כל אחד, עם טבלה ומחזורים.':'עץ נוקאאוט בהגרלה: המפסיד יוצא והמנצח עולה שלב. אם מספר השחקנים אינו 2, 4, 8 או 16, חלק מהשחקנים עולים ישירות לסיבוב השני.';
+  $('lgCreate').textContent=fm==='lg'?'צור ליגה ומחזורים':'צור טורניר והגרל עץ';
+  const lg=selL&&S.leagues[selL],cp=selL&&S.cups[selL];
+  if(cp){$('lgHome').hidden=true;$('lgDetail').innerHTML=cupHtml(cp);return}
+  if(!lg){selL=null;$('lgHome').hidden=false;$('lgDetail').innerHTML='';
+    const ls=[...Object.values(S.leagues),...Object.values(S.cups)].sort((a,b)=>b.c-a.c);
+    $('lgCards').innerHTML=ls.length?`<div class="cards">${ls.map(l=>{
+      if(l.seed){const done=cupDone(l),ch=cupChamp(l),R=cupRounds(l),cr=R.findIndex(ms=>ms.some(x=>!x.w||x.w==='?'));
+        return `<button class="lgc" data-l="${esc(l.id)}"><b>${esc(l.name)}</b><span>טורניר נוקאאוט · ${l.p.length} שחקנים · ${done}/${l.p.length-1} משחקים</span><span>${ch?'האלוף: '+esc(pn(ch)):cr>=0?'שלב: '+(rName(R.length-cr)||'סיבוב '+(cr+1)):''}</span><span class="pg"><i style="width:${done/Math.max(1,l.p.length-1)*100}%"></i></span></button>`}
+      const done=l.fx.filter(f=>f.la!=null).length,t=standings(l)[0];
+      return `<button class="lgc" data-l="${esc(l.id)}"><b>${esc(l.name)}</b><span>ליגה · ${l.p.length} שחקנים · ${done}/${l.fx.length} משחקים</span><span>${done?'מוביל/ה: '+esc(pn(t.id)):'עוד לא שוחק'}</span><span class="pg"><i style="width:${l.fx.length?done/l.fx.length*100:0}%"></i></span></button>`}).join('')}</div>`
+      :`<div class="empty" style="margin-bottom:24px"><h3>עוד אין תחרויות</h3><p class="mute" style="margin:0">בחרו שחקנים למטה ופורמט: ליגה של כל אחד נגד כל אחד, או טורניר נוקאאוט.</p></div>`;
+    const ps=Object.values(S.players).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+    $('lgChips').innerHTML=ps.length?ps.map(p=>`<button class="chip" data-ch="${esc(p.id)}" aria-pressed="${lgSel.has(p.id)}">${esc(p.name)}</button>`).join(''):'<span class="mute">הוסיפו שחקנים בשדה למטה.</span>';
+    return}
+  $('lgHome').hidden=true;
+  const st=standings(lg),done=lg.fx.filter(f=>f.la!=null).length,rounds=[...new Set(lg.fx.map(f=>f.r))];
+  $('lgDetail').innerHTML=`<button class="btn" data-lb="1">→ כל התחרויות</button>
+  <h1 style="margin-top:16px">${esc(lg.name)}</h1>
+  <div class="meta"><span>${lg.st}</span><span>${lg.dO?'סגירה בדאבל':'סגירה חופשית'}</span><span>${lg.L===1?'לג אחד':'ראשון ל-'+lg.L+' לגים'}</span><span>${done} מתוך ${lg.fx.length} משחקים</span><span>ניצחון = 2 נקודות</span></div>
+  <div class="two">
+    <div class="card"><h3>טבלה</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>שחקן</th><th>מש׳</th><th>נ׳</th><th>ה׳</th><th>לגים</th><th>הפרש</th><th>נק׳</th><th>ממוצע</th></tr></thead><tbody>
+    ${st.map((r,i)=>`<tr class="${i===0&&r.P?'lead':''}"><td class="pos">${i+1}</td><td><b>${esc(pn(r.id))}</b></td><td>${r.P}</td><td>${r.W}</td><td>${r.L}</td><td>${ltr(r.LF+'–'+r.LA)}</td><td>${ltr(r.LF-r.LA)}</td><td class="pp">${r.pts}</td><td>${fmt(avg(r.s))}</td></tr>`).join('')}
+    </tbody></table></div></div>
+    <div class="card"><h3>מחזורים</h3>${rounds.map(rn=>`<div class="round"><h3>מחזור ${rn}</h3>${lg.fx.filter(f=>f.r===rn).map(f=>{const p=f.la!=null;
+      return `<div class="fx"><span class="${p&&f.la>f.lb?'wn':''}">${esc(pn(f.a))}</span><span class="s">${p?f.la:''}</span><span class="s mute">${p?'–':'נגד'}</span><span class="s">${p?f.lb:''}</span><span class="b ${p&&f.lb>f.la?'wn':''}">${esc(pn(f.b))}</span>
+      <span class="act">${p?`<button class="btn" data-mr="${esc(f.id)}">ערוך</button>`:`<button class="btn grn" data-pf="${esc(f.id)}">שחק</button><button class="btn" data-mr="${esc(f.id)}">הזן תוצאה</button>`}</span></div>`}).join('')}</div>`).join('')}</div>
+  </div>
+  <div class="acts" style="margin-top:24px"><button class="btn" data-dl="1">מחק ליגה</button></div>`}
+$('v-league').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.l){selL=d.l;snap();renderLeague();scrollTo(0,0)}
+  else if(d.ch){lgSel.has(d.ch)?lgSel.delete(d.ch):lgSel.add(d.ch);snap();renderLeague()}
+  else if(d.lb){selL=null;snap();renderLeague()}
+  else if(d.dl){const lg=S.leagues[selL]||S.cups[selL],c=!!S.cups[selL];if(lg&&await confirmDo(c?'למחוק את הטורניר?':'למחוק את הליגה?',`${c?'הטורניר':'הליגה'} "${esc(lg.name)}" ${c?'יימחק':'תימחק'}. משחקים שכבר שוחקו יישארו בהיסטוריה ובסטטיסטיקה.`,'מחק')){del(c?'cups':'leagues',lg.id);selL=null;render()}}
+  else if(d.cp){const t=S.cups[selL],x=t&&cupMatch(t,d.cp);if(!x||!x.a||!x.b)return;
+    if(cur&&!cur.done&&cur.legs.some(L=>L.v.length)&&!await confirmDo('יש משחק פעיל','המשחק הפעיל לא יישמר. להתחיל את משחק הטורניר?','התחל'))return;
+    startMatch([{id:x.a,name:pn(x.a)},{id:x.b,name:pn(x.b)}],{st:t.st,L:t.L,dO:t.dO,first:Math.random()<.5?0:1,cup:t.id,ck:x.key})}
+  else if(d.cr){const t=S.cups[selL],x=t&&cupMatch(t,d.cr);if(!x)return;
+    if(x.res&&t.res[(x.r+1)+'-'+(x.k>>1)])return toast('אי אפשר לשנות: המשחק בשלב הבא כבר שוחק');
+    const v=await askRes(pn(x.a),pn(x.b),t.L,x.res?.la,x.res?.lb,!!x.res);if(!v)return;
+    if(v==='clear')delete t.res[x.key];else t.res[x.key]={w:v[0]>v[1]?x.a:x.b,la:v[0],lb:v[1],m:null};put('cups',t);render()}
+  else if(d.pf){const lg=S.leagues[selL],f=lg.fx.find(x=>x.id===d.pf);if(!f)return;
+    if(cur&&!cur.done&&cur.legs.some(L=>L.v.length)&&!await confirmDo('יש משחק פעיל','המשחק הפעיל לא יישמר. להתחיל את משחק הליגה?','התחל'))return;
+    startMatch([{id:f.a,name:pn(f.a)},{id:f.b,name:pn(f.b)}],{st:lg.st,L:lg.L,dO:lg.dO,first:Math.random()<.5?0:1,lg:lg.id,fx:f.id})}
+  else if(d.mr){const lg=S.leagues[selL],f=lg.fx.find(x=>x.id===d.mr);if(!f)return;
+    const v=await askRes(pn(f.a),pn(f.b),lg.L,f.la,f.lb,f.la!=null);
+    if(!v)return;if(v==='clear'){f.la=f.lb=f.m=null}else{f.la=v[0];f.lb=v[1];f.m=null}put('leagues',lg);render()}});
+$('lgAdd').onclick=()=>{const n=$('lgNew').value.trim();if(!n)return;const p=playerByName(n);lgSel.add(p.id);$('lgNew').value='';snap();renderLeague()};
+$('lgNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('lgAdd').click()}});
+$('lgCreate').onclick=()=>{
+  const ids=[...lgSel].filter(id=>S.players[id]);$('lgErr').textContent='';
+  if(ids.length<2)return $('lgErr').textContent='בחרו לפחות שני שחקנים';
+  const ko=document.querySelector('[name=lfm]:checked').value==='ko',base={id:uid(),c:Date.now(),p:ids,st:+document.querySelector('[name=lst]:checked').value,L:+$('lgL').value,dO:$('lgDO').checked};
+  let lg;
+  if(ko){const sh=shuf(ids);let sz=2;while(sz<sh.length)sz*=2;const seed=[];for(let k=0;k<sz/2;k++)seed.push(sh[k],sh[sz/2+k]??null);
+    lg={...base,name:$('lgName').value.trim()||'טורניר '+(Object.keys(S.cups).length+1),seed,res:{}};put('cups',lg)}
+  else{lg={...base,name:$('lgName').value.trim()||'ליגה '+(Object.keys(S.leagues).length+1),fx:roundRobin(ids,$('lgTwice').checked)};put('leagues',lg)}selL=lg.id;lgSel.clear();$('lgName').value='';snap();render();scrollTo(0,0)};
+
+/* ---------- achievements: worked out from the saved data ---------- */
+const ACH=[
+  {k:'w1',i:'1',t:'ניצחון ראשון',d:'ניצחון במשחק כלשהו'},
+  {k:'w10',i:'10',t:'עשרה ניצחונות',d:'10 ניצחונות במשחקים'},
+  {k:'ton',i:'100',t:'טון',d:'100 ומעלה בסיבוב אחד'},
+  {k:'t140',i:'140',t:'140',d:'140 ומעלה בסיבוב אחד'},
+  {k:'max',i:'180',t:'מקסימום',d:'180 בסיבוב אחד'},
+  {k:'hf',i:'100+',t:'סגירה גבוהה',d:'סגירה של 100 ומעלה'},
+  {k:'fish',i:'170',t:'הדג הגדול',d:'סגירה של 170'},
+  {k:'bullo',i:'50',t:'סגירה בבול',d:'סוגרים לג בחץ לבול'},
+  {k:'l15',i:'15',t:'לג של 15 חיצים',d:'לג 501 ב-15 חיצים או פחות'},
+  {k:'l9',i:'9',t:'המשחק המושלם',d:'לג 501 ב-9 חיצים'},
+  {k:'a60',i:'60',t:'ממוצע 60',d:'ממוצע 60 ומעלה במשחק X01'},
+  {k:'a80',i:'80',t:'ממוצע 80',d:'ממוצע 80 ומעלה במשחק X01'},
+  {k:'hat',i:'3B',t:'האט-טריק',d:'3 חיצים בבול (25 או 50) בסיבוב אחד'},
+  {k:'cr9',i:'9M',t:'9 סימונים',d:'9 סימונים בסיבוב קריקט'},
+  {k:'sh',i:'SH',t:'שנגחאי',d:'יחיד, דאבל וטריפל של המספר באותו סיבוב'},
+  {k:'kl',i:'K',t:'הרוצח האחרון',d:'ניצחון בקילר מול 2 יריבים או יותר'},
+  {k:'b5',i:'L5',t:'מנצח את רמה 5',d:'ניצחון על המחשב ברמה 5 ומעלה'},
+  {k:'b10',i:'L10',t:'מנצח את המקצוען',d:'ניצחון על המחשב ברמה 10'},
+  {k:'lad',i:'TOP',t:'אלוף הסולם',d:'ניצחון על כל 10 הרמות בסולם'},
+  {k:'cup',i:'CUP',t:'אלוף טורניר',d:'זכייה בטורניר נוקאאוט'},
+  {k:'lg',i:'1st',t:'אלוף ליגה',d:'מקום ראשון בליגה שכל משחקיה שוחקו'},
+  {k:'b27',i:'27',t:'שורד Bob’s 27',d:'מסיימים את Bob’s 27 בלי להיפסל'},
+  {k:'atc',i:'30',t:'שעון מהיר',d:'סביב השעון (תרגיל) ב-30 חיצים או פחות'},
+  {k:'co5',i:'5/10',t:'מומחה סגירות',d:'5 הצלחות ומעלה באימון סגירות'}];
+function achOf(pid){
+  const a=new Set();let wins=0;
+  for(const m of matches()){const i=m.p.indexOf(pid);if(i<0)continue;const G=gOf(m);
+    if(m.w===i){wins++;const bl=Math.max(0,...m.p.filter((_,j)=>j!==i).map(botLv));if(bl>=5)a.add('b5');if(bl>=10)a.add('b10');if(G==='kl'&&m.p.length>=3)a.add('kl')}
+    for(const L of m.legs){let dl=0;
+      for(const v of L.v){if(v.p!==i)continue;dl+=v.d;const ds=v.ds||[];
+        if(ds.length===3&&ds.every(l=>l==='25'||l==='BULL'))a.add('hat');
+        if(G==='x01'&&!v.b){if(v.s>=100)a.add('ton');if(v.s>=140)a.add('t140');if(v.s===180)a.add('max');if(v.co){if(v.s>=100)a.add('hf');if(v.s===170)a.add('fish');if(ds.at(-1)==='BULL')a.add('bullo')}}
+        if(G==='cr'&&crMarks(ds)>=9)a.add('cr9');
+        if(G==='sh'&&ds.length===3&&new Set(ds.map(numOf)).size===1&&numOf(ds[0])>0&&numOf(ds[0])<25&&new Set(ds.map(l=>parseL(l).k)).size===3)a.add('sh')}
+      if(G==='x01'&&m.st===501&&L.w===i){if(dl<=15)a.add('l15');if(dl<=9)a.add('l9')}}
+    if(G==='x01'){const s=pStats(m,i);if(s.d>=9){if(avg(s)>=60)a.add('a60');if(avg(s)>=80)a.add('a80')}}}
+  if(wins)a.add('w1');if(wins>=10)a.add('w10');
+  if((S.players[pid]?.lad||1)>10)a.add('lad');
+  for(const t of Object.values(S.cups))if(t?.seed&&cupChamp(t)===pid)a.add('cup');
+  for(const lg of Object.values(S.leagues))if(lg?.fx?.length&&lg.fx.every(f=>f.la!=null)&&standings(lg)[0]?.id===pid)a.add('lg');
+  for(const x of sessions()){if(x.pid!==pid)continue;if(x.k==='b27'&&x.res>0)a.add('b27');if(x.k==='atc'&&x.res<=30)a.add('atc');if(x.k==='co'&&x.res>=5)a.add('co5')}
+  return a}
+
+/* ---------- stats ---------- */
+const trendRO=new ResizeObserver(()=>drawTrend());let trendData=[];
+function drawTrend(){
+  const svg=$('trend');if(!svg)return;const W=svg.clientWidth,H=230;if(!W)return;
+  const d=trendData.filter(x=>Number.isFinite(x.a));
+  if(d.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">צריך לפחות שני משחקים כדי לראות מגמה</text>`;return}
+  const vs=d.map(x=>x.a),lo=Math.floor((Math.min(...vs)-5)/10)*10,hi=Math.ceil((Math.max(...vs)+5)/10)*10;
+  const L=36,R=W-44,T=14,B=H-28,x=i=>L+(R-L)*i/(d.length-1),y=v=>B-(B-T)*(v-lo)/(hi-lo||1);
+  let s='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3,yy=y(v).toFixed(1);s+=`<line class="gl" x1="${L}" x2="${R}" y1="${yy}" y2="${yy}"/><text x="${L-6}" y="${yy}" text-anchor="end" dominant-baseline="central">${Math.round(v)}</text>`}
+  s+=`<polyline class="ln" points="${d.map((p,i)=>x(i).toFixed(1)+','+y(p.a).toFixed(1)).join(' ')}"/>`;
+  if(d.length<=40)s+=d.map((p,i)=>`<circle class="dt" r="3.5" cx="${x(i).toFixed(1)}" cy="${y(p.a).toFixed(1)}"><title>${esc(dstr(p.t))}: ${fmt(p.a)}</title></circle>`).join('');
+  const l=d.at(-1);s+=`<text class="lv" x="${R+6}" y="${y(l.a).toFixed(1)}" dominant-baseline="central">${fmt(l.a)}</text>`;
+  s+=`<text x="${L}" y="${H-6}">${esc(dstr(d[0].t))}</text><text x="${R}" y="${H-6}" text-anchor="end">${esc(dstr(l.t))}</text>`;
+  svg.innerHTML=s}
+function renderStats(){
+  const ps=Object.values(S.players).sort((a,b)=>a.name.localeCompare(b.name,'he')),el=$('stView');
+  trendRO.disconnect();
+  if(!ps.length){el.innerHTML=`<h1>סטטיסטיקות</h1><div class="empty"><h3>עוד אין נתונים</h3><p class="mute">שחקו משחק ראשון והסטטיסטיקה תתחיל להתמלא.</p><button class="btn pri" data-go="play">למשחק חדש</button></div>`;return}
+  const A=Object.fromEntries(ps.map(p=>[p.id,agg(p.id)]));
+  if(!selP||!S.players[selP])selP=[...ps].sort((a,b)=>A[b.id].m-A[a.id].m)[0].id;
+  const o=A[selP],me=S.players[selP];
+  const tv=o.vis||1,dist=[['180',o.c180],['140 עד 179',o.c140],['100 עד 139',o.c100],['60 עד 99',o.c60],['מתחת ל-60',o.lo]],dm=Math.max(1,...dist.map(x=>x[1]));
+  const h2h={};for(const{m,i}of o.all)m.p.forEach((op,j)=>{if(j===i||(m.w!==i&&m.w!==j))return;const r=(h2h[op]||={w:0,l:0});m.w===i?r.w++:r.l++});
+  const used=id=>A[id].m||Object.values(S.leagues).some(l=>l.p.includes(id))||Object.values(S.cups).some(l=>l.p.includes(id));const ach=achOf(selP);
+  trendData=o.list.map(x=>({a:x.a,t:x.m.date}));
+  el.innerHTML=`<h1>סטטיסטיקות</h1>
+  <div class="chips" style="margin-bottom:20px">${ps.map(p=>`<button class="chip" data-sp="${esc(p.id)}" aria-pressed="${p.id===selP}">${esc(p.name)}</button>`).join('')}<button class="chip" data-np="1">+ שחקן</button></div>
+  <h2 style="margin-top:0">${esc(me.name)}</h2>
+  <div class="figs">
+    <div class="fig r"><b>${fmt(avg(o))}</b><span>ממוצע 3 חיצים</span></div>
+    <div class="fig"><b>${o.m?Math.round(o.mw/o.m*100)+'%':'–'}</b><span>ניצחונות · ${o.mw} מתוך ${o.m}</span></div>
+    <div class="fig"><b>${o.c180}</b><span>180</span></div>
+    <div class="fig"><b>${o.hi||'–'}</b><span>סגירה גבוהה</span></div>
+    <div class="fig"><b>${fmt(f9(o))}</b><span>ממוצע 9 ראשונים</span></div>
+    <div class="fig"><b>${o.best||'–'}</b><span>הלג הטוב (חיצים)</span></div>
+    <div class="fig"><b>${Number.isFinite(coP(o))?fmt(coP(o),0)+'%':'–'}</b><span>אחוז סגירה</span></div>
+    <div class="fig"><b>${o.cdt?fmt(o.cmk/o.cdt*3,2):'–'}</b><span>קריקט: סימונים לסיבוב</span></div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>ממוצע לפי משחק</h3><svg id="trend" role="img" aria-label="גרף ממוצע 3 חיצים לאורך זמן"></svg></div>
+    <div class="card"><h3>התפלגות ניקוד לסיבוב</h3><div class="bars">${dist.map(([l,n])=>`<div class="br"><span>${l}</span><div class="trk"><i style="width:${n/dm*100}%"></i></div><span class="n">${n} <span class="mute" style="font-weight:400">${ltr(Math.round(n/tv*100)+'%')}</span></span></div>`).join('')}</div></div>
+  </div>
+  <div class="card" style="margin-top:20px"><h3>ראש בראש</h3>${Object.keys(h2h).length?`<div class="bars">${Object.entries(h2h).sort((a,b)=>(b[1].w+b[1].l)-(a[1].w+a[1].l)).map(([id,r])=>`<div class="br"><span>${esc(pn(id))}</span><div class="trk"><i style="width:${r.w/(r.w+r.l)*100}%"></i></div><span class="n" dir="ltr">${r.w}–${r.l}</span></div>`).join('')}</div><p class="mute" style="margin:10px 0 0;font-size:14px">ניצחונות–הפסדים במשחקים. הפס מראה את אחוז הניצחונות.</p>`:'<p class="mute" style="margin:0">עוד אין משחקים.</p>'}</div>
+  <div class="card" style="margin-top:20px"><h3>הישגים · ${ach.size} מתוך ${ACH.length}</h3><div class="achs">${ACH.map(x=>`<div class="ach${ach.has(x.k)?' on':''}"><b dir="ltr" aria-hidden="true">${x.i}</b><span><strong>${x.t}</strong>${x.d}${ach.has(x.k)?'':' <i>(עוד לא)</i>'}</span></div>`).join('')}</div></div>
+  <div class="acts"><button class="btn" data-rn="1">שנה שם</button><button class="btn" data-rm="1" ${used(selP)?'disabled title="אפשר למחוק רק שחקן בלי משחקים וליגות"':''}>מחק שחקן</button></div>
+  <h2>כל השחקנים</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>שחקן</th><th>משחקים</th><th>ניצחונות</th><th>ממוצע</th><th>9 ראשונים</th><th>180</th><th>140 ומעלה</th><th>100 ומעלה</th><th>סגירה גבוהה</th><th>לג טוב</th></tr></thead><tbody>
+  ${ps.map(p=>{const a=A[p.id];return `<tr><td><b>${esc(p.name)}</b></td><td>${a.m}</td><td>${a.m?Math.round(a.mw/a.m*100)+'%':'–'}</td><td>${fmt(avg(a))}</td><td>${fmt(f9(a))}</td><td>${a.c180}</td><td>${a.c140}</td><td>${a.c100}</td><td>${a.hi||'–'}</td><td>${a.best||'–'}</td></tr>`}).join('')}
+  </tbody></table></div>`;
+  trendRO.observe($('trend'))}
+$('v-stats').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.sp){selP=d.sp;snap();renderStats()}
+  else if(d.go)go(d.go);
+  else if(d.np||d.rn){const p=d.rn&&S.players[selP];
+    const v=await modal(p?'שינוי שם':'שחקן חדש',`<div class="field"><label for="nmIn">שם</label><input type="text" id="nmIn" value="${esc(p?.name||'')}"></div><p class="err" id="nmE"></p>`,[{t:'ביטול',v:null},{t:'שמור',c:'pri',v:()=>{const n=$('nmIn').value.trim();if(!n){$('nmE').textContent='הזינו שם';return}
+      if(Object.values(S.players).some(x=>x.id!==p?.id&&x.name.trim().toLowerCase()===n.toLowerCase())){$('nmE').textContent='כבר יש שחקן בשם הזה';return}return n}}]);
+    if(!v)return;if(p)put('players',{...p,name:v});else{selP=playerByName(v).id}render()}
+  else if(d.rm){const p=S.players[selP];if(p&&await confirmDo('למחוק שחקן?',`${esc(p.name)} יימחק/תימחק מרשימת השחקנים.`,'מחק')){del('players',p.id);selP=null;render()}}});
+
+/* ---------- history ---------- */
+function renderHistory(){
+  const ms=matches().reverse(),el=$('hiView');
+  if(!ms.length){el.innerHTML=`<h1>היסטוריה</h1><div class="empty"><h3>עוד לא נשמרו משחקים</h3><p class="mute">כל משחק שמסתיים נשמר כאן עם כל הסטטיסטיקה.</p><button class="btn pri" data-go="play">למשחק חדש</button></div>`;return}
+  el.innerHTML=`<h1>היסטוריה</h1><p class="mute">${ms.length} משחקים</p>${ms.map(m=>{const lg=m.lg&&S.leagues[m.lg]||m.cup&&S.cups[m.cup];
+    return `<details class="hm"><summary><span class="dt mute">${esc(dstr(m.date))} · ${esc(tstr(m.date))}</span><span class="sc">${scoreLine(m).replace(/<b/g,'<span').replace(/<\/b>/g,'</span>')}</span><span class="row" style="gap:6px">${lg?`<span class="tag">${esc(lg.name)}</span>`:''}<span class="tag">${gOf(m)==='x01'?m.st:GN[gOf(m)]}</span>${gOf(m)==='x01'?`<span class="mute" style="font-size:14px">ממוצע</span><span style="font-size:14px">${m.p.map((_,i)=>fmt(avg(pStats(m,i)))).join(' · ')}</span>`:''}</span></summary>
+    <div class="in">${cmpHtml(m)}<div class="acts"><button class="btn" data-dm="${esc(m.id)}">מחק משחק</button></div></div></details>`}).join('')}`}
+$('v-history').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go)return go(b.dataset.go);
+  const id=b.dataset.dm;if(!id)return;const m=S.matches[id];
+  if(!m||!await confirmDo('למחוק את המשחק?','המשחק והסטטיסטיקה שלו יימחקו. אם הוא שייך לליגה או לטורניר, התוצאה תוסר משם.','מחק'))return;
+  del('matches',id);for(const lg of Object.values(S.leagues)){const f=lg.fx.find(f=>f.m===id);if(f){f.la=f.lb=f.m=null;put('leagues',lg)}}
+  for(const t of Object.values(S.cups)){const k=Object.keys(t.res).find(k=>t.res[k].m===id);if(k){delete t.res[k];put('cups',t)}}render()});
+
+/* ---------- routing & boot ---------- */
+function render(){fillSel();if(view==='play')renderPlay();else if(view==='train')renderTrain();else if(view==='league')renderLeague();else if(view==='stats')renderStats();else renderHistory()}
+function route(){
+  const h=location.hash.slice(1);view=['play','train','league','stats','history'].includes(h)?h:'play';
+  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
+  render()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+document.querySelector('main').addEventListener('input',snap);
+document.querySelectorAll('[name=lfm]').forEach(r=>r.addEventListener('change',renderLeague));
+document.querySelector('main').addEventListener('change',snap);
+document.querySelectorAll('[name=vc]').forEach(r=>r.addEventListener('change',()=>setVoice(r.value)));
+/* backup: export everything to a file, import it back (also moves data between versions) */
+$('bk').hidden=!!window.claude;
+$('bkOut').onclick=()=>{const o={app:'darts',v:1,at:Date.now()};for(const c in S)o[c]=S[c];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='darts-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('bkIn').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async()=>{const f=$('bkFile').files[0];$('bkFile').value='';if(!f)return;
+  let o;try{o=JSON.parse(await f.text())}catch{return toast('הקובץ אינו גיבוי תקין')}
+  const cs=Object.keys(S).filter(c=>o&&typeof o[c]==='object'&&o[c]);if(!cs.length)return toast('הקובץ אינו גיבוי תקין');
+  const n=c=>Object.keys(o[c]||{}).length;
+  if(!await confirmDo('לייבא את הגיבוי?',`${n('players')} שחקנים, ${n('matches')} משחקים, ${n('leagues')+n('cups')} תחרויות ו-${n('sessions')} אימונים. פריטים שכבר קיימים יוחלפו בגרסה מהגיבוי.`,'ייבא'))return;
+  if(fb&&!await fbJoin())return toast('לא יובא: כדי לשמור צריך את קוד הקבוצה');
+  for(const c of cs)for(const[id,x]of Object.entries(o[c]))if(x&&typeof x==='object')put(c,{...x,id});
+  render();toast('הגיבוי יובא')};
+$('sync').addEventListener('click',e=>{if(e.target.id==='join')fbJoin()});
+function boot(d){
+  d=d||{};const loc=LS.get('darts.data')||{};for(const c in S)Object.assign(S[c],loc[c]||{});
+  cur=d.cur!==undefined?d.cur:LS.get('darts.cur');tr=d.tr!==undefined?d.tr:LS.get('darts.tr');typed=d.typed||'';rows=d.rows||null;if(d.trTab)trTab=d.trTab;selL=d.selL||null;selP=d.selP||null;(d.lgSel||[]).forEach(x=>lgSel.add(x));
+  if(d.inp)for(const[k,v]of Object.entries(d.inp)){const e=$(k);if(!e)continue;if(k==='tP'){if(v&&v!=='new')tpWant=v;continue}if(typeof v==='boolean')e.checked=v;else e.value=v}
+  const vr=$('vc-'+voice);if(vr)vr.checked=true;
+  route();connect();
+  try{window.claude?.use?.('tts')?.then(t=>{if(t)ttsNs=t},()=>{})}catch{}}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

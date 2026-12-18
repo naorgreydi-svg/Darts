@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The group code lives only here. Change CHANGE-ME to your own code.
+    match /members/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.pin == "CHANGE-ME";
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+    // Everyone can read the app's data; only devices that entered the code can write.
+    match /{col}/{id} {
+      allow read: if col != "members";
+      allow write: if col != "members" && request.auth != null
+                   && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+  }
+}
