@@ -512,13 +512,14 @@ async function fbConnect(){
   const[{initializeApp},F,A]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js'),import(B+'firebase-auth.js')]);
   const app=initializeApp(window.FB_CONFIG),fs=F.getFirestore(app),auth=A.getAuth(app);
   await auth.authStateReady?.();
-  const u=auth.currentUser||(await A.signInAnonymously(auth)).user;
-  fb={F,fs,uid:u.uid};
-  try{fbMember=(await F.getDoc(F.doc(fs,'members',u.uid))).exists()}catch{fbMember=false}
+  let u=auth.currentUser;if(!u)try{u=(await A.signInAnonymously(auth)).user}catch(e){console.warn('anonymous sign-in failed',e?.code)}
+  fb={F,fs,A,auth,uid:u?.uid||null};
+  try{fbMember=!!u&&(await F.getDoc(F.doc(fs,'members',u.uid))).exists()}catch{fbMember=false}
   return{collection:c=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,c),cb,er),doc:id=>({set:o=>F.setDoc(F.doc(fs,c,id),o),delete:()=>F.deleteDoc(F.doc(fs,c,id))})})}}
 async function fbJoin(){
   if(fbMember)return true;if(joinP)return joinP;
   joinP=(async()=>{
+    if(!fb.uid){try{fb.uid=(await fb.A.signInAnonymously(fb.auth)).user.uid}catch{toast('אי אפשר להתחבר כרגע. מי שהקים את האפליקציה צריך להפעיל ב-Firebase את Authentication ← Anonymous',6000);return false}}
     for(let k=0;k<5;k++){
       const pin=await modal('קוד הקבוצה',`<p>כדי לשמור משחקים צריך את קוד הקבוצה. מקבלים אותו ממי שהקים את האפליקציה, ומזינים אותו פעם אחת בכל מכשיר.</p><div class="field"><label for="pinIn">קוד</label><input type="text" id="pinIn" autocomplete="off" autocapitalize="off"></div><p class="err" id="pinE">${k?'הקוד שגוי, נסו שוב.':''}</p>`,[{t:'ביטול',v:null},{t:'אישור',c:'pri',v:()=>{const v=$('pinIn').value.trim();if(!v){$('pinE').textContent='הזינו את הקוד';return}return v}}]);
       if(!pin)return false;
