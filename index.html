@@ -551,10 +551,20 @@ function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');cl
 let voice=LS.get('darts.voice')||'off',ttsNs=null,sayQ=[];
 const ph=(en,he,k)=>{if(voice!=='off')sayQ.push({t:voice==='en'?en:he,k})};
 const dot=x=>/[.!?]$/.test(x)?x:x+'.';
-function sayFlush(){if(!sayQ.length)return;const q=sayQ;sayQ=[];const tok=++vpTok;vpStop();
-  if(!q.some(x=>x.k&&vpHas(x.k))){const t=q.filter(x=>x.t).map(x=>dot(x.t)).join(' ');if(t)speak(t);return}
+/* announcements play one after another; while one plays only the newest waiting one is kept */
+let sayP=Promise.resolve(),sayBusy=false,sayNext=null,sayDrain=null;
+const speechIdle=()=>Promise.race([sayP,new Promise(r=>setTimeout(r,15000))]);
+function sayJob(q){const tok=vpTok;
+  if(!q.some(x=>x.k&&vpHas(x.k))){const t=q.filter(x=>x.t).map(x=>dot(x.t)).join(' ');return()=>t&&tok===vpTok?speak(t).catch(()=>{}):Promise.resolve()}
   const seg=[];for(const x of q){if(x.k&&vpHas(x.k))seg.push({c:[].concat(x.k)});else if(x.t){const l=seg[seg.length-1];if(l&&l.t)l.t+=' '+dot(x.t);else seg.push({t:dot(x.t)})}}
-  (async()=>{for(const g of seg){if(tok!==vpTok)return;if(g.c){for(const k of g.c){if(tok!==vpTok)return;await vpPlay(vp[k])}}else await speak(g.t)}})()}
+  return async()=>{for(const g of seg){if(tok!==vpTok)return;if(g.c){for(const k of g.c){if(tok!==vpTok)return;await vpPlay(vp[k])}}else await speak(g.t).catch(()=>{})}}}
+async function sayRun(job){sayBusy=true;try{await job()}catch{}
+  if(sayNext){const j=sayNext;sayNext=null;await new Promise(r=>setTimeout(r,250));return sayRun(j)}
+  sayBusy=false;sayDrain?.();sayDrain=null}
+function sayFlush(){if(!sayQ.length)return;const job=sayJob(sayQ);sayQ=[];
+  if(sayBusy){sayNext=job;return}
+  sayP=new Promise(r=>sayDrain=r);sayRun(job)}
+function sayStop(){vpTok++;sayNext=null;vpStop();try{ttsNs?.stop?.();window.speechSynthesis?.cancel()}catch{}}
 /* voice pack: clips the user imports (e.g. 180.wav). They stay on this device only. */
 let vp={},vpOn=LS.get('darts.vpon')!==false,vpTok=0,vpAud=null;
 const VPX=/\.(wav|mp3|ogg|oga|m4a|aac|opus|webm)$/i,VPM={wav:'audio/wav',mp3:'audio/mpeg',ogg:'audio/ogg',oga:'audio/ogg',m4a:'audio/mp4',aac:'audio/aac',opus:'audio/ogg',webm:'audio/webm'};
@@ -632,7 +642,7 @@ function synth(t){return new Promise(res=>{const s=window.speechSynthesis;if(!s|
     if(v){u.voice=v;u.lang=v.lang.replace('_','-')}else if(any&&voice!=='en'&&!synthWarned){synthWarned=true;toast('לא נמצא קול בעברית במכשיר. אפשר להתקין קול עברי בהגדרות המכשיר או לעבור לקריין באנגלית',5000)}
     u.rate=vRate;const tm=setTimeout(res,2500+t.length*110);u.onend=u.onerror=()=>{clearTimeout(tm);res()};setTimeout(()=>s.speak(u),30)}catch{res()}})}
 function speak(t){if(voice==='off')return Promise.resolve();if(ttsNs){const n=ttsNs;return Promise.resolve().then(()=>n.speak(t,{language:voice==='en'?'en':'he',rate:Math.min(1.5,Math.max(.7,vRate)),...(CV[vName]?{voice:vName}:{})})).catch(e=>{const c=e?.code;if(c==='busy'||c==='rate_limited'||/stop|replac|interrupt|cancel/.test(c||''))return;if(ttsNs===n)ttsNs=null;return synth(t)})}return synth(t)}
-function setVoice(v){voice=v;LS.set('darts.voice',v);const r=$('vc-'+v);if(r)r.checked=true;vcUI();if(v!=='off'){ph('Caller on','הקריין פעיל');sayFlush()}else{vpTok++;vpStop();try{ttsNs?.stop?.();window.speechSynthesis?.cancel()}catch{}}}
+function setVoice(v){voice=v;LS.set('darts.voice',v);const r=$('vc-'+v);if(r)r.checked=true;vcUI();if(v!=='off'){ph('Caller on','הקריין פעיל');sayFlush()}else sayStop()}
 function modal(title,body,btns){return new Promise(res=>{
   const m=$('modal');
   $('mBox').innerHTML=`<h3>${esc(title)}</h3><div>${body}</div><div class="acts">${btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
@@ -859,7 +869,7 @@ function botCheck(){if(botTurn()&&!botBusy)botPlay()}
 async function botPlay(){
   botBusy=true;const tok=botTok,id=cur.id;
   try{
-    await wait(800);
+    await wait(500);if(voice!=='off'){await speechIdle();await wait(700)}
     while(tok===botTok&&cur&&cur.id===id&&botTurn()){
       const s=LV[botLv(cur.p[turn(cur)])]||20,[ax,ay]=aimXY(botAim()),h=realHit(ax+gauss()*s,ay+gauss()*s);
       dart(h.h,h.x,h.y);
