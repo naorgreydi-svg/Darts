@@ -138,7 +138,7 @@ th{font-weight:500;color:var(--mute);font-size:14px}
 .ladmsg{display:inline-block;background:var(--green);color:#fff;font:700 28px/1.1 Karantina,Heebo,sans-serif;padding:10px 16px;border-radius:4px;margin-bottom:18px}
 .ladmsg.lost{background:var(--card2);color:var(--ink)}
 .gdesc{font-size:14px;margin:8px 0 0;max-width:60ch}
-.vcopt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}.vcopt .field{margin:0;flex:1 1 180px}.vcopt[hidden]{display:none}
+.vcopt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}.vcopt .field{margin:0;flex:1 1 180px}.vcopt[hidden]{display:none}.vpack{flex:1 1 100%}.vpack .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 /* training */
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:2px solid var(--line);margin:8px 0 16px}
 .tabs::-webkit-scrollbar{display:none}
@@ -338,6 +338,10 @@ footer{padding-block:18px 28px;font-size:14px;border-top:1px solid var(--line)}
         <div class="field"><label for="vcName">קול</label><select id="vcName"></select></div>
         <div class="field"><label for="vcRate">קצב דיבור</label><select id="vcRate"><option value="0.85">איטי</option><option value="0.95">רגוע</option><option value="1">רגיל</option><option value="1.1">מהיר</option></select></div>
         <button class="btn" id="vcTest" type="button">השמעת דוגמה</button>
+        <div class="vpack"><div class="row"><button class="btn" id="vpImp" type="button">ייבוא חבילת קול</button><button class="btn" id="vpDel" type="button" hidden>מחיקת החבילה</button>
+          <label class="chk" id="vpOnW" style="margin:0" hidden><input type="checkbox" id="vpOn" checked> להשתמש בחבילה</label></div>
+          <input type="file" id="vpFile" accept=".zip,application/zip,audio/*,.wav,.mp3" multiple hidden>
+          <p class="mute gdesc" id="vpInfo"></p></div>
       </div><p class="mute gdesc" id="vcHint" hidden>קולות שמסומנים Natural, Online או משופר נשמעים הכי טבעי.</p></div>
       <div class="row"><button class="btn pri big" id="go">התחל משחק</button><span id="setErr" class="err" role="alert"></span></div>
     </div>
@@ -544,8 +548,48 @@ async function connect(){
 function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms||2200)}
 /* caller: Claude voice when the page has it, the browser's speech otherwise */
 let voice=LS.get('darts.voice')||'off',ttsNs=null,sayQ=[];
-const ph=(en,he)=>{if(voice!=='off')sayQ.push(voice==='en'?en:he)};
-function sayFlush(){if(!sayQ.length)return;const t=sayQ.map(x=>/[.!?]$/.test(x)?x:x+'.').join(' ');sayQ=[];speak(t)}
+const ph=(en,he,k)=>{if(voice!=='off')sayQ.push({t:voice==='en'?en:he,k})};
+const dot=x=>/[.!?]$/.test(x)?x:x+'.';
+function sayFlush(){if(!sayQ.length)return;const q=sayQ;sayQ=[];const tok=++vpTok;vpStop();
+  if(!q.some(x=>x.k&&vpHas(x.k))){const t=q.filter(x=>x.t).map(x=>dot(x.t)).join(' ');if(t)speak(t);return}
+  const seg=[];for(const x of q){if(x.k&&vpHas(x.k))seg.push({c:[].concat(x.k)});else if(x.t){const l=seg[seg.length-1];if(l&&l.t)l.t+=' '+dot(x.t);else seg.push({t:dot(x.t)})}}
+  (async()=>{for(const g of seg){if(tok!==vpTok)return;if(g.c){for(const k of g.c){if(tok!==vpTok)return;await vpPlay(vp[k])}}else await speak(g.t)}})()}
+/* voice pack: clips the user imports (e.g. 180.wav). They stay on this device only. */
+let vp={},vpOn=LS.get('darts.vpon')!==false,vpTok=0,vpAud=null;
+const VPX=/\.(wav|mp3|ogg|oga|m4a|aac|opus|webm)$/i,VPM={wav:'audio/wav',mp3:'audio/mpeg',ogg:'audio/ogg',oga:'audio/ogg',m4a:'audio/mp4',aac:'audio/aac',opus:'audio/ogg',webm:'audio/webm'};
+const vpHas=k=>vpOn&&voice!=='off'&&[].concat(k).every(x=>vp[x]);
+const vpKey=n=>n.split('/').pop().replace(VPX,'').trim().toLowerCase();
+function vpStop(){try{if(vpAud){vpAud.onended=vpAud.onerror=null;vpAud.pause()}}catch{}}
+function vpPlay(url){return new Promise(res=>{const a=vpAud||(vpAud=new Audio());let t;const fin=()=>{clearTimeout(t);a.onended=a.onerror=null;res()};
+  a.onended=a.onerror=fin;t=setTimeout(fin,9000);try{a.src=url;a.playbackRate=vRate;const pr=a.play();pr?.catch?.(fin)}catch{fin()}})}
+const idbReq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+function vpDB(){const r=indexedDB.open('darts-voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');return idbReq(r)}
+function vpSet(m){for(const u of Object.values(vp))URL.revokeObjectURL(u);vp={};for(const[k,b]of Object.entries(m))vp[k]=URL.createObjectURL(b)}
+async function vpLoad(){try{const db=await vpDB(),st=db.transaction('clips').objectStore('clips');const ks=await idbReq(st.getAllKeys()),bs=await idbReq(st.getAll());const m={};ks.forEach((k,i)=>m[k]=bs[i]);vpSet(m)}catch{}vpUI()}
+async function vpStore(m){try{const db=await vpDB(),tx=db.transaction('clips','readwrite'),st=tx.objectStore('clips');st.clear();for(const[k,b]of Object.entries(m))st.put(b,k);await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error)});return true}catch{return false}}
+async function unzip(buf,out=[]){const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);let e=buf.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+  const cnt=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  for(let i=0;i<cnt;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(buf.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;if(name.endsWith('/')||/(^|\/)(__MACOSX|\.)/.test(name))continue;
+    if(!VPX.test(name)&&!/\.zip$/i.test(name))continue;
+    const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=buf.subarray(st,st+csz);
+    let data;if(meth===0)data=raw;else if(meth===8)data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else continue;
+    if(/\.zip$/i.test(name))await unzip(data,out);else out.push({name,blob:new Blob([data],{type:VPM[name.split('.').pop().toLowerCase()]||'audio/*'})})}
+  return out}
+const VPK=[['busted','באסט'],['gameshot','Game shot'],['matchshot','ניצחון במשחק'],['you_require','נשאר'],['gameon','פתיחת משחק']];
+function vpSum(){const n=Array.from({length:181},(_,i)=>i).filter(i=>vp[i]).length;return{n,files:Object.keys(vp).length}}
+function vpUI(){const i=$('vpInfo');if(!i)return;const{n,files}=vpSum();$('vpDel').hidden=$('vpOnW').hidden=!files;$('vpOn').checked=vpOn;
+  const imp=[163,166,169,172,173,175,176,178,179],miss=Array.from({length:181},(_,i)=>i).filter(i=>!vp[i]&&!imp.includes(i));
+  i.textContent=files?`חבילת קול במכשיר הזה: ${files} קבצים · ניקוד: ${n?(miss.length?`${n} מספרים (חסרים ${miss.length})`:'כל הניקודים'):'אין'}`+(VPK.filter(([k])=>vp[k]).length?` · גם: ${VPK.filter(([k])=>vp[k]).map(x=>x[1]).join(', ')}`:'')+'. מה שאין לו קובץ יוקרא בקול המכשיר.':'אפשר לייבא קבצי קול (zip או כמה קבצים) עם שמות כמו 180.wav, busted.mp3 או gameshot.wav. הם נשמרים רק במכשיר הזה.'}
+async function vpImport(files){const m={};let bad=0;
+  const add=(name,blob)=>{if(!VPX.test(name))return;const k=vpKey(name);if(k)m[k]=blob};
+  toast('מייבא…',20000);
+  for(const f of files){if(/\.zip$/i.test(f.name)){try{for(const x of await unzip(new Uint8Array(await f.arrayBuffer())))add(x.name,x.blob)}catch{bad++}}else add(f.name,f)}
+  const ok=Object.keys(m).filter(k=>/^\d+$/.test(k)&&+k<=180||VPK.some(x=>x[0]===k));
+  if(!ok.length){toast(bad?'לא הצלחתי לפתוח את הקובץ':'לא נמצאו קבצי קול בשמות המתאימים (למשל 180.wav)',4500);return}
+  vpSet(m);vpOn=true;LS.set('darts.vpon',true);const saved=await vpStore(m);vpUI();
+  toast(saved?`חבילת הקול יובאה: ${Object.keys(m).length} קבצים`:'חבילת הקול תעבוד עד שתסגרו את הדף (הדפדפן לא מאפשר לשמור אותה)',4500);
+  if(voice!=='off'){ph('One hundred and eighty!','מאה ושמונים!','180');sayFlush()}}
 let synthWarned=false;
 let vName=LS.get('darts.vname')||'',vRate=+(LS.get('darts.vrate')||1)||1;
 const CV={buttery:'קול רך',airy:'קול אוורירי',glassy:'קול צלול',rounded:'קול עגול'};
@@ -556,12 +600,12 @@ function vcUI(){const box=$('vcOpt');if(!box)return;box.hidden=$('vcHint').hidde
   let o;if(ttsNs){o=[['','קול ברירת מחדל'],...Object.entries(CV)];$('vcHint').hidden=true}else{const vs=langVoices();o=[['','אוטומטי'+(vs[0]?' · '+vs[0].name:'')],...vs.map(x=>[x.name,x.name])]}
   $('vcName').innerHTML=o.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');$('vcName').value=o.some(x=>x[0]===vName)?vName:'';
   const rs=[...$('vcRate').options].map(x=>+x.value);$('vcRate').value=String(rs.reduce((a,b)=>Math.abs(b-vRate)<Math.abs(a-vRate)?b:a))}
-function synth(t){const s=window.speechSynthesis;if(!s||typeof SpeechSynthesisUtterance==='undefined'){if(!synthWarned){synthWarned=true;toast('הדפדפן הזה לא תומך בהקראה',3500)}return}
+function synth(t){return new Promise(res=>{const s=window.speechSynthesis;if(!s||typeof SpeechSynthesisUtterance==='undefined'){if(!synthWarned){synthWarned=true;toast('הדפדפן הזה לא תומך בהקראה',3500)}return res()}
   try{if(s.speaking||s.pending)s.cancel();s.resume?.();const u=new SpeechSynthesisUtterance(t);u.lang=voice==='en'?'en-GB':'he-IL';const{any,v}=pickVoice(s);
     if(v){u.voice=v;u.lang=v.lang.replace('_','-')}else if(any&&voice!=='en'&&!synthWarned){synthWarned=true;toast('לא נמצא קול בעברית במכשיר. אפשר להתקין קול עברי בהגדרות המכשיר או לעבור לקריין באנגלית',5000)}
-    u.rate=vRate;setTimeout(()=>s.speak(u),30)}catch{}}
-function speak(t){if(voice==='off')return;if(ttsNs){const n=ttsNs;Promise.resolve().then(()=>n.speak(t,{language:voice==='en'?'en':'he',rate:Math.min(1.5,Math.max(.7,vRate)),...(CV[vName]?{voice:vName}:{})})).catch(e=>{const c=e?.code;if(c==='busy'||c==='rate_limited'||/stop|replac|interrupt|cancel/.test(c||''))return;if(ttsNs===n)ttsNs=null;synth(t)});return}synth(t)}
-function setVoice(v){voice=v;LS.set('darts.voice',v);const r=$('vc-'+v);if(r)r.checked=true;vcUI();if(v!=='off'){ph('Caller on','הקריין פעיל');sayFlush()}else{try{ttsNs?.stop?.();window.speechSynthesis?.cancel()}catch{}}}
+    u.rate=vRate;const tm=setTimeout(res,2500+t.length*110);u.onend=u.onerror=()=>{clearTimeout(tm);res()};setTimeout(()=>s.speak(u),30)}catch{res()}})}
+function speak(t){if(voice==='off')return Promise.resolve();if(ttsNs){const n=ttsNs;return Promise.resolve().then(()=>n.speak(t,{language:voice==='en'?'en':'he',rate:Math.min(1.5,Math.max(.7,vRate)),...(CV[vName]?{voice:vName}:{})})).catch(e=>{const c=e?.code;if(c==='busy'||c==='rate_limited'||/stop|replac|interrupt|cancel/.test(c||''))return;if(ttsNs===n)ttsNs=null;return synth(t)})}return synth(t)}
+function setVoice(v){voice=v;LS.set('darts.voice',v);const r=$('vc-'+v);if(r)r.checked=true;vcUI();if(v!=='off'){ph('Caller on','הקריין פעיל');sayFlush()}else{vpTok++;vpStop();try{ttsNs?.stop?.();window.speechSynthesis?.cancel()}catch{}}}
 function modal(title,body,btns){return new Promise(res=>{
   const m=$('modal');
   $('mBox').innerHTML=`<h3>${esc(title)}</h3><div>${body}</div><div class="acts">${btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
@@ -623,16 +667,16 @@ function winLeg(L,p){
     const hum=cur.p.filter(id=>!isBot(id)&&S.players[id]),pre=hum.map(id=>achOf(id));
     cur.done=true;cur.w=p;
     if(cur.lad&&p===0){const pl=S.players[cur.p[0]];if(pl&&(pl.lad||1)<=cur.bot){cur.up=pl.lad||1;put('players',{...pl,lad:Math.min(11,cur.bot+1)})}}
-    ph(cur.L>1||n>2?'Game shot, and the match!':'Game shot!',`ניצחון ל${wn}!`);
+    ph(cur.L>1||n>2?'Game shot, and the match!':'Game shot!',`ניצחון ל${wn}!`,vp.matchshot?'matchshot':'gameshot');
     saveMatch(hum,pre)}
-  else{cur.legs.push(newLeg(cur,(L.s+1)%n));ph('Game shot, and the leg!',`הלג ל${wn}`);toast(`הלג ל${wn}`+(n===2?` · \u2066${w[0]}–${w[1]}\u2069`:''))}
+  else{cur.legs.push(newLeg(cur,(L.s+1)%n));ph('Game shot, and the leg!',`הלג ל${wn}`,'gameshot');toast(`הלג ל${wn}`+(n===2?` · \u2066${w[0]}–${w[1]}\u2069`:''))}
   after()}
 function callV(L,v,win,pre){
   const G=gOf(cur),n=cur.p.length;
   if(G==='x01'){
-    if(v.b)ph('No score','באסט');
-    else if(win==null)ph(v.s===180?'One hundred and eighty!':v.s===0?'No score':String(v.s),v.s===180?'מאה ושמונים!':v.s===0?'אפס':String(v.s));
-    if(win==null){const q=turn(cur),r=legRem(cur,L)[q];if(r<=170&&canCo(r,cur.dO))ph(`You require ${r}`,`${mName(cur,q)}, נשאר ${r}`)}}
+    if(v.b)ph('No score','באסט','busted');
+    else if(win==null)ph(v.s===180?'One hundred and eighty!':v.s===0?'No score':String(v.s),v.s===180?'מאה ושמונים!':v.s===0?'אפס':String(v.s),String(v.s));
+    if(win==null){const q=turn(cur),r=legRem(cur,L)[q];if(r<=170&&canCo(r,cur.dO))ph(`You require ${r}`,`${mName(cur,q)}, נשאר ${r}`,['you_require',String(r)])}}
   else if(G==='kl'){const b=klState(cur,L),msg=[];
     for(let j=0;j<n;j++){
       if(b.kil[j]&&!pre.kil[j]){msg.push(`${mName(cur,j)} הפך לרוצח`);ph('Killer!',`${mName(cur,j)} רוצח!`)}
@@ -942,7 +986,7 @@ $('go').onclick=()=>{
   const fr=document.querySelector('[name=fs]:checked')?.value||'0',first=fr==='r'?Math.floor(Math.random()*ps.length):Math.min(+fr,ps.length-1);
   const real=ps.map(x=>x.id?x:playerByName(x.name));
   startMatch(real,{g:document.querySelector('[name=gt]:checked').value,st:+document.querySelector('[name=st]:checked').value,L:+$('legs').value,dO:$('dO').checked,rn:+$('shR').value,lv:+$('klL').value,first});
-  if(fr==='r')toast('בהגרלה עלה: '+real[first].name)};
+  if(fr==='r')toast('בהגרלה עלה: '+real[first].name);ph('','','gameon');sayFlush()};
 /* ---------- training ---------- */
 let tr=null;
 const DR={
@@ -1286,7 +1330,11 @@ document.querySelector('main').addEventListener('change',snap);
 document.querySelectorAll('[name=vc]').forEach(r=>r.addEventListener('change',()=>setVoice(r.value)));
 $('vcName').addEventListener('change',e=>{vName=e.target.value;LS.set('darts.vname',vName);$('vcTest').click()});
 $('vcRate').addEventListener('change',e=>{vRate=+e.target.value||1;LS.set('darts.vrate',vRate);$('vcTest').click()});
-$('vcTest').addEventListener('click',()=>{if(voice==='off')return;ph('One hundred and eighty! Danny, you require thirty two.','מאה ושמונים! דני, נשאר 32.');sayFlush()});
+$('vcTest').addEventListener('click',()=>{if(voice==='off')return;ph('One hundred and eighty!','מאה ושמונים!','180');ph('Danny, you require thirty two.','דני, נשאר 32.',['you_require','32']);sayFlush()});
+$('vpImp').addEventListener('click',()=>$('vpFile').click());
+$('vpFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)vpImport(f)});
+$('vpOn').addEventListener('change',e=>{vpOn=e.target.checked;LS.set('darts.vpon',vpOn)});
+$('vpDel').addEventListener('click',async()=>{if(!await modal('מחיקת חבילת הקול','<p>הקבצים יימחקו מהמכשיר הזה, והקריין יחזור לקול של המכשיר.</p>',[{t:'ביטול',v:null},{t:'מחיקה',c:'pri',v:true}]))return;vpSet({});await vpStore({});vpUI();toast('חבילת הקול נמחקה')});
 /* backup: export everything to a file, import it back (also moves data between versions) */
 $('bk').hidden=!!window.claude;
 $('bkOut').onclick=()=>{const o={app:'darts',v:1,at:Date.now()};for(const c in S)o[c]=S[c];
@@ -1307,7 +1355,7 @@ function boot(d){
   if(d.inp)for(const[k,v]of Object.entries(d.inp)){const e=$(k);if(!e)continue;if(k==='tP'){if(v&&v!=='new')tpWant=v;continue}if(typeof v==='boolean')e.checked=v;else e.value=v}
   const vr=$('vc-'+voice);if(vr)vr.checked=true;vcUI();
   route();connect();
-  const unlock=()=>{removeEventListener('pointerdown',unlock,true);try{const ss=window.speechSynthesis;if(ss&&!ttsNs){ss.getVoices();const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch{}};addEventListener('pointerdown',unlock,true);
+  const unlock=()=>{removeEventListener('pointerdown',unlock,true);try{const ss=window.speechSynthesis;if(ss&&!ttsNs){ss.getVoices();const u=new SpeechSynthesisUtterance(' ');u.volume=0;ss.speak(u)}}catch{}try{if(Object.keys(vp).length){const a=vpAud||(vpAud=new Audio());a.muted=true;a.src=Object.values(vp)[0];a.play()?.then?.(()=>{a.pause();a.muted=false},()=>{a.muted=false})}}catch{}};addEventListener('pointerdown',unlock,true);vpLoad();
   try{window.speechSynthesis?.getVoices?.();window.speechSynthesis&&(window.speechSynthesis.onvoiceschanged=vcUI)}catch{}
   try{window.claude?.use?.('tts')?.then(t=>{if(t){ttsNs=t;vcUI()}},()=>{})}catch{}}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
