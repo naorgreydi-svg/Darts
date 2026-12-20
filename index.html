@@ -338,10 +338,10 @@ footer{padding-block:18px 28px;font-size:14px;border-top:1px solid var(--line)}
         <div class="field"><label for="vcName">קול</label><select id="vcName"></select></div>
         <div class="field"><label for="vcRate">קצב דיבור</label><select id="vcRate"><option value="0.85">איטי</option><option value="0.95">רגוע</option><option value="1">רגיל</option><option value="1.1">מהיר</option></select></div>
         <button class="btn" id="vcTest" type="button">השמעת דוגמה</button>
-        <div class="vpack"><div class="row"><button class="btn" id="vpImp" type="button">ייבוא חבילת קול</button><button class="btn" id="vpDel" type="button" hidden>מחיקת החבילה</button>
+        <div class="vpack"><div class="row"><button class="btn" id="vpImp" type="button">ייבוא חבילת קול</button><button class="btn" id="vpDel" type="button" hidden>מחיקת החבילה</button><button class="btn" id="vpShare" type="button" hidden>שיתוף עם הקבוצה</button><button class="btn" id="vpGet" type="button" hidden>הורדת החבילה של הקבוצה</button><button class="btn" id="vpUnshare" type="button" hidden>הסרה מהקבוצה</button>
           <label class="chk" id="vpOnW" style="margin:0" hidden><input type="checkbox" id="vpOn" checked> להשתמש בחבילה</label></div>
           <input type="file" id="vpFile" accept=".zip,application/zip,audio/*,.wav,.mp3" multiple hidden>
-          <p class="mute gdesc" id="vpInfo"></p></div>
+          <p class="mute gdesc" id="vpInfo"></p><p class="mute gdesc" id="vpGrpI"></p></div>
       </div><p class="mute gdesc" id="vcHint" hidden>קולות שמסומנים Natural, Online או משופר נשמעים הכי טבעי.</p></div>
       <div class="row"><button class="btn pri big" id="go">התחל משחק</button><span id="setErr" class="err" role="alert"></span></div>
     </div>
@@ -522,7 +522,7 @@ async function fbJoin(){
     for(let k=0;k<5;k++){
       const pin=await modal('קוד הקבוצה',`<p>כדי לשמור משחקים צריך את קוד הקבוצה. מקבלים אותו ממי שהקים את האפליקציה, ומזינים אותו פעם אחת בכל מכשיר.</p><div class="field"><label for="pinIn">קוד</label><input type="text" id="pinIn" autocomplete="off" autocapitalize="off"></div><p class="err" id="pinE">${k?'הקוד שגוי, נסו שוב.':''}</p>`,[{t:'ביטול',v:null},{t:'אישור',c:'pri',v:()=>{const v=$('pinIn').value.trim();if(!v){$('pinE').textContent='הזינו את הקוד';return}return v}}]);
       if(!pin)return false;
-      try{await fb.F.setDoc(fb.F.doc(fb.fs,'members',fb.uid),{pin,at:Date.now()});fbMember=true;setSync('כל הנתונים משותפים ונשמרים אוטומטית.');toast('מעולה, מעכשיו אפשר לשמור מהמכשיר הזה');return true}
+      try{await fb.F.setDoc(fb.F.doc(fb.fs,'members',fb.uid),{pin,at:Date.now()});fbMember=true;setSync('כל הנתונים משותפים ונשמרים אוטומטית.');toast('מעולה, מעכשיו אפשר לשמור מהמכשיר הזה');setTimeout(()=>vpSync(),2500);return true}
       catch(e){if(e?.code!=='permission-denied'){toast('אין חיבור כרגע, נסו שוב');return false}}}
     return false})();
   try{return await joinP}finally{joinP=null}}
@@ -530,7 +530,7 @@ async function connect(){
   let d=null;try{d=await window.claude?.use?.('db')}catch{}
   if(!d&&window.FB_CONFIG){setSync('מתחבר…');try{d=await fbConnect()}catch(e){console.error(e);fb=null;setSync('אין חיבור למסד הנתונים המשותף כרגע. מה שתשמרו יישמר בדפדפן הזה בלבד.');return}}
   if(!d){setSync('הנתונים נשמרים בדפדפן הזה בלבד.');return}
-  db=d;setSync('טוען נתונים…');
+  db=d;setSync('טוען נתונים…');if(fb&&fbMember)vpSync();
   const tm=setTimeout(()=>setSync('אין חיבור לשרת כרגע – ייתכן שהנתונים המוצגים אינם עדכניים.'),10000);
   const seen={};let ok=0;
   for(const c of Object.keys(S)){
@@ -576,9 +576,35 @@ async function unzip(buf,out=[]){const dv=new DataView(buf.buffer,buf.byteOffset
     let data;if(meth===0)data=raw;else if(meth===8)data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else continue;
     if(/\.zip$/i.test(name))await unzip(data,out);else out.push({name,blob:new Blob([data],{type:VPM[name.split('.').pop().toLowerCase()]||'audio/*'})})}
   return out}
+/* group voice pack: kept in Firestore (collection "voice"), readable only by devices that entered the group code */
+let vpGrp=null,vpBusy=false;
+const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+async function vpGroupMeta(){try{const d=await fb.F.getDoc(fb.F.doc(fb.fs,'voice','meta'));return d.exists()?d.data():null}catch{return null}}
+async function vpSync(force){if(!fb||!fbMember||vpBusy)return;const m=await vpGroupMeta();vpGrp=m;vpUI();
+  if(!m||(!force&&LS.get('darts.vpgrp')===m.v))return;vpBusy=true;
+  try{toast('מוריד את חבילת הקול של הקבוצה…',30000);const map={};
+    for(let i=0;i<m.n;i++){const d=await fb.F.getDoc(fb.F.doc(fb.fs,'voice','c'+i));const x=d.exists()?d.data():null;if(!x||x.v!==m.v)throw new Error('partial');
+      for(const[k,u]of Object.entries(x.clips||{}))map[k]=await (await fetch(u)).blob()}
+    vpSet(map);vpOn=true;LS.set('darts.vpon',true);await vpStore(map);LS.set('darts.vpgrp',m.v);toast('חבילת הקול של הקבוצה מוכנה',3500)}
+  catch{toast('לא הצלחתי להוריד את חבילת הקול של הקבוצה. נסו שוב מאוחר יותר',4000)}
+  finally{vpBusy=false;vpUI()}}
+async function vpShare(){if(!fb||vpBusy||!Object.keys(vp).length)return;if(!await fbJoin())return;
+  const ents=[];let tot=0;for(const[k,u]of Object.entries(vp)){const d=await toDataURL(await (await fetch(u)).blob());if(d.length>900000)continue;ents.push([k,d]);tot+=d.length}
+  const mb=Math.round(tot/1048576*10)/10;
+  if(!await modal('שיתוף חבילת הקול',`<p>החבילה (${ents.length} קבצים, כ-${mb}MB) תישמר אצל הקבוצה. כל מכשיר שהוזן בו קוד הקבוצה יוריד אותה פעם אחת ויקבל אותה אוטומטית. מי שאין לו את הקוד לא יוכל להוריד אותה.</p>${mb>12?'<p>החבילה די גדולה. חבילה בקבצי mp3 תהיה קטנה בהרבה.</p>':''}`,[{t:'ביטול',v:null},{t:'שיתוף',c:'pri',v:true}]))return;
+  vpBusy=true;toast('מעלה את החבילה לקבוצה…',120000);
+  try{const ch=[];let c={},sz=0;for(const[k,d]of ents){if(sz+d.length>900000&&sz){ch.push(c);c={};sz=0}c[k]=d;sz+=d.length+k.length+16}if(sz)ch.push(c);
+    const v=String(Date.now());for(const[i,x]of ch.entries())await fb.F.setDoc(fb.F.doc(fb.fs,'voice','c'+i),{v,clips:x});
+    vpGrp={v,n:ch.length,files:ents.length,at:Date.now()};await fb.F.setDoc(fb.F.doc(fb.fs,'voice','meta'),vpGrp);LS.set('darts.vpgrp',v);
+    toast('החבילה שותפה עם הקבוצה',4000)}
+  catch{toast('השיתוף נכשל, נסו שוב',4000)}finally{vpBusy=false;vpUI()}}
+async function vpUnshare(){if(!fb||!vpGrp)return;if(!await fbJoin())return;
+  if(!await modal('הסרת החבילה מהקבוצה','<p>מכשירים חדשים לא יקבלו יותר את החבילה. מי שכבר הוריד אותה ימשיך להשתמש בה עד שימחק אותה אצלו.</p>',[{t:'ביטול',v:null},{t:'הסרה',c:'pri',v:true}]))return;
+  try{const n=vpGrp.n||0;await fb.F.deleteDoc(fb.F.doc(fb.fs,'voice','meta'));for(let i=0;i<n;i++)await fb.F.deleteDoc(fb.F.doc(fb.fs,'voice','c'+i)).catch(()=>{});vpGrp=null;toast('החבילה הוסרה מהקבוצה')}catch{toast('ההסרה נכשלה, נסו שוב')}vpUI()}
 const VPK=[['busted','באסט'],['gameshot','Game shot'],['matchshot','ניצחון במשחק'],['you_require','נשאר'],['gameon','פתיחת משחק']];
 function vpSum(){const n=Array.from({length:181},(_,i)=>i).filter(i=>vp[i]).length;return{n,files:Object.keys(vp).length}}
 function vpUI(){const i=$('vpInfo');if(!i)return;const{n,files}=vpSum();$('vpDel').hidden=$('vpOnW').hidden=!files;$('vpOn').checked=vpOn;
+  const grp=!!(fb&&vpGrp),mine=grp&&LS.get('darts.vpgrp')===vpGrp.v;$('vpShare').hidden=!fb||!files||mine&&!!files;$('vpGet').hidden=!grp||(mine&&!!files);$('vpUnshare').hidden=!grp;$('vpGrpI').textContent=grp?(mine&&files?'החבילה הזאת משותפת עם הקבוצה.':'לקבוצה יש חבילת קול משותפת.'):'';
   const imp=[163,166,169,172,173,175,176,178,179],miss=Array.from({length:181},(_,i)=>i).filter(i=>!vp[i]&&!imp.includes(i));
   i.textContent=files?`חבילת קול במכשיר הזה: ${files} קבצים · ניקוד: ${n?(miss.length?`${n} מספרים (חסרים ${miss.length})`:'כל הניקודים'):'אין'}`+(VPK.filter(([k])=>vp[k]).length?` · גם: ${VPK.filter(([k])=>vp[k]).map(x=>x[1]).join(', ')}`:'')+'. מה שאין לו קובץ יוקרא בקול המכשיר.':'אפשר לייבא קבצי קול (zip או כמה קבצים) עם שמות כמו 180.wav, busted.mp3 או gameshot.wav. הם נשמרים רק במכשיר הזה.'}
 async function vpImport(files){const m={};let bad=0;
@@ -1332,6 +1358,7 @@ $('vcName').addEventListener('change',e=>{vName=e.target.value;LS.set('darts.vna
 $('vcRate').addEventListener('change',e=>{vRate=+e.target.value||1;LS.set('darts.vrate',vRate);$('vcTest').click()});
 $('vcTest').addEventListener('click',()=>{if(voice==='off')return;ph('One hundred and eighty!','מאה ושמונים!','180');ph('Danny, you require thirty two.','דני, נשאר 32.',['you_require','32']);sayFlush()});
 $('vpImp').addEventListener('click',()=>$('vpFile').click());
+$('vpShare').addEventListener('click',vpShare);$('vpUnshare').addEventListener('click',vpUnshare);$('vpGet').addEventListener('click',()=>vpSync(true));
 $('vpFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)vpImport(f)});
 $('vpOn').addEventListener('change',e=>{vpOn=e.target.checked;LS.set('darts.vpon',vpOn)});
 $('vpDel').addEventListener('click',async()=>{if(!await modal('מחיקת חבילת הקול','<p>הקבצים יימחקו מהמכשיר הזה, והקריין יחזור לקול של המכשיר.</p>',[{t:'ביטול',v:null},{t:'מחיקה',c:'pri',v:true}]))return;vpSet({});await vpStore({});vpUI();toast('חבילת הקול נמחקה')});
