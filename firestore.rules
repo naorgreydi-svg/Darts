@@ -1,24 +1,51 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isMember() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    function signedIn() { return request.auth != null; }
+    function groupKey(g) { return get(/databases/$(database)/documents/groupkeys/$(g)).data; }
+    function inGroup(g) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/groups/$(g)/members/$(request.auth.uid));
     }
-    // A device joins the group by writing its own member doc with the group code.
-    match /members/{uid} {
-      allow create: if request.auth != null && request.auth.uid == uid
-                    && request.resource.data.pin == "CHANGE-ME";
-      allow read: if request.auth != null && request.auth.uid == uid;
+
+    // Each group's code. Nobody can read it. Creating or changing it needs the admin code.
+    match /groupkeys/{g} {
+      allow create, update: if signedIn()
+        && request.resource.data.admin == "ADMIN-CODE"
+        && request.resource.data.pin is string
+        && request.resource.data.pin.size() >= 4;
     }
-    // Group voice pack: only devices that entered the group code can read or change it.
-    match /voice/{id} {
-      allow read, write: if isMember();
+
+    // The list of groups (id and name) is public, so the app can offer them.
+    match /groups/{g} {
+      allow read: if true;
+      allow create: if signedIn()
+        && getAfter(/databases/$(database)/documents/groupkeys/$(g)).data.admin == "ADMIN-CODE";
+      allow update: if inGroup(g);
     }
-    // Everything else (players, games, leagues...): anyone can view, members can save.
-    match /{col}/{id} {
+
+    // A device joins a group by writing its own member doc with that group's code.
+    match /groups/{g}/members/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.pin == groupKey(g).pin;
+      allow read: if signedIn() && request.auth.uid == uid;
+    }
+
+    // The group's voice pack: only its members can read or change it.
+    match /groups/{g}/voice/{id} {
+      allow read, write: if inGroup(g);
+    }
+
+    // Players, games, leagues...: anyone can view, members of the group can save.
+    match /groups/{g}/{col}/{id} {
       allow read: if col != "members" && col != "voice";
-      allow write: if col != "members" && col != "voice" && isMember();
+      allow write: if col != "members" && col != "voice" && inGroup(g);
+    }
+
+    // Data from before groups existed: read-only, so it can be moved into a group.
+    // Once it has been moved, it can be deleted in the console.
+    match /{col}/{id} {
+      allow read: if col in ["players", "matches", "leagues", "sessions", "cups"];
     }
   }
 }

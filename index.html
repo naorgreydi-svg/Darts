@@ -26,6 +26,7 @@ button{cursor:pointer}
 header{background:#000}
 header .wrap{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding-block:8px}
 .brand{display:flex;align-items:center;gap:10px;font:700 34px/1 Karantina,Heebo,sans-serif;margin-inline-end:auto}
+.gbtn{font:700 18px/1 Heebo,sans-serif;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:36px}.gbtn::after{content:' ▾';opacity:.7}
 .brand svg{width:36px;height:36px}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:#c9d0cb;text-decoration:none;padding:6px 16px;border-radius:4px;font:700 24px/1 Karantina,Heebo,sans-serif;min-height:44px;display:inline-flex;align-items:center}
@@ -297,7 +298,7 @@ footer{padding-block:18px 28px;font-size:14px;border-top:1px solid var(--line)}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><svg id="logo" viewBox="-122 -122 244 244" aria-hidden="true"></svg>דארטס</div>
+  <div class="brand"><svg id="logo" viewBox="-122 -122 244 244" aria-hidden="true"></svg>דארטס<button class="gbtn" id="grpBtn" type="button" hidden></button></div>
   <nav><a href="#play" data-v="play">משחק</a><a href="#train" data-v="train">אימון</a><a href="#league" data-v="league">תחרויות</a><a href="#stats" data-v="stats">סטטיסטיקות</a><a href="#history" data-v="history">היסטוריה</a></nav>
 </div></header>
 
@@ -415,7 +416,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ltr=s=>`<span dir="ltr">${s}</span>`;
 const fmt=(x,d=1)=>Number.isFinite(x)?x.toFixed(d):'–';
-const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+/* website mode can hold several groups: ?g=<id> picks one; a game in progress and the like are kept per group on this device */
+let gid=null;const LSG=/^darts\.(cur|tr|last|tp|vpgrp)$/;
+const LS={k:k=>gid&&LSG.test(k)?k+'@'+gid:k,get(k){try{return JSON.parse(localStorage.getItem(LS.k(k)))}catch{return null}},set(k,v){try{localStorage.setItem(LS.k(k),JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(LS.k(k))}catch{}}};
+if(window.FB_CONFIG&&!window.claude)try{gid=new URLSearchParams(location.search).get('g')||JSON.parse(localStorage.getItem('darts.group'))||null}catch{}
+const fp=(...a)=>gid?['groups',gid,...a]:a;
 const S={players:{},matches:{},leagues:{},sessions:{},cups:{}};
 let mode=LS.get('darts.mode')||'board',db=null,cur=null,typed='',view='play',selL=null,selP=null,toastT=0,errT=0;
 const lgSel=new Set();
@@ -504,7 +509,7 @@ async function write(c,id){
 function put(c,o){S[c][o.id]=o;persist(c,o.id)}
 function del(c,id){delete S[c][id];persist(c,id)}
 function playerByName(n){n=n.trim();const f=Object.values(S.players).find(p=>p.name.trim().toLowerCase()===n.toLowerCase());if(f)return f;const p={id:uid(),name:n,c:Date.now()};put('players',p);return p}
-const setSync=t=>{$('sync').textContent=t;if(fb&&!fbMember&&/משותפים/.test(t))$('sync').insertAdjacentHTML('beforeend',' צפייה בלבד במכשיר הזה. <button class="lnk" id="join" type="button">הזנת קוד קבוצה</button>')};
+const setSync=t=>{$('sync').textContent=t;if(fb&&gid&&!fbMember&&/משותפים/.test(t))$('sync').insertAdjacentHTML('beforeend',' צפייה בלבד במכשיר הזה. <button class="lnk" id="join" type="button">הזנת קוד קבוצה</button>');if(fb&&!gid&&/משותפים/.test(t))$('sync').insertAdjacentHTML('beforeend',' עדיין אין קבוצות. <button class="lnk" id="grpNewL" type="button">פתיחת קבוצה</button>')};
 /* shared website mode: Firebase, read by anyone, written by whoever entered the group code */
 let fb=null,fbMember=false,joinP=null;
 async function fbConnect(){
@@ -514,16 +519,55 @@ async function fbConnect(){
   await auth.authStateReady?.();
   let u=auth.currentUser;if(!u)try{u=(await A.signInAnonymously(auth)).user}catch(e){console.warn('anonymous sign-in failed',e?.code)}
   fb={F,fs,A,auth,uid:u?.uid||null};
-  try{fbMember=!!u&&(await F.getDoc(F.doc(fs,'members',u.uid))).exists()}catch{fbMember=false}
-  return{collection:c=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,c),cb,er),doc:id=>({set:o=>F.setDoc(F.doc(fs,c,id),o),delete:()=>F.deleteDoc(F.doc(fs,c,id))})})}}
+  try{fbGroups=(await F.getDocs(F.collection(fs,'groups'))).docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0))}catch{fbGroups=[]}
+  if(gid&&!fbGroups.some(g=>g.id===gid))gid=null;
+  try{fbMember=!!u&&!!gid&&(await F.getDoc(F.doc(fs,...fp('members',u.uid)))).exists()}catch{fbMember=false}
+  grpUI();
+  return{collection:c=>({onSnapshot:(cb,er)=>F.onSnapshot(F.collection(fs,...fp(c)),cb,er),doc:id=>({set:o=>F.setDoc(F.doc(fs,...fp(c,id)),o),delete:()=>F.deleteDoc(F.doc(fs,...fp(c,id)))})})}}
+/* groups */
+let fbGroups=[];
+const grpName=()=>fbGroups.find(g=>g.id===gid)?.name||'';
+function grpUI(){const b=$('grpBtn');if(!b)return;b.hidden=!fb;b.textContent=gid?grpName():'בחירת קבוצה';b.title='החלפת קבוצה'}
+function grpGo(id){try{localStorage.setItem('darts.group',JSON.stringify(id))}catch{}location.href=location.pathname+'?g='+encodeURIComponent(id)+location.hash;return new Promise(()=>{})}
+async function grpPicker(force){if(!fb)return;
+  for(;;){const mine=await Promise.all(fbGroups.map(async g=>{if(!fb.uid)return false;try{return(await fb.F.getDoc(fb.F.doc(fb.fs,'groups',g.id,'members',fb.uid))).exists()}catch{return false}}));
+    const btns=[...fbGroups.map((g,i)=>({t:g.name+(mine[i]?' ✓':''),c:g.id===gid?'pri':'',v:'g:'+g.id})),{t:'+ קבוצה חדשה',v:'new'},...(gid?[{t:'שליחת קישור לקבוצה',v:'share'}]:[]),...(force?[]:[{t:'סגירה',v:null}])];
+    const r=await modal(fbGroups.length?'קבוצות':'עדיין אין קבוצות',fbGroups.length?'<p>לכל קבוצה יש שחקנים, משחקים, ליגות וחבילת קול משלה. ✓ מסמן קבוצה שהקוד שלה כבר הוזן במכשיר הזה.</p>':'<p>פתחו קבוצה ראשונה. כדי לפתוח קבוצה צריך את קוד המנהל.</p>',btns);
+    if(r==='new'){if(await grpCreate())return;continue}
+    if(r==='share'){const u=location.origin+location.pathname+'?g='+encodeURIComponent(gid);try{if(navigator.share){await navigator.share({title:'דארטס · '+grpName(),url:u});return}await navigator.clipboard.writeText(u);toast('הקישור הועתק')}catch{toast(u,6000)}return}
+    if(r&&r.startsWith('g:')){const id=r.slice(2);if(id!==gid)return grpGo(id);return}
+    if(!force)return}}
+async function legacyCount(){let n=0;for(const c of Object.keys(S)){try{n+=(await fb.F.getDocs(fb.F.collection(fb.fs,c))).docs.length}catch{}}return n}
+async function grpCreate(){
+  if(!fb.uid){try{fb.uid=(await fb.A.signInAnonymously(fb.auth)).user.uid}catch{toast('אי אפשר להתחבר כרגע',4000);return false}}
+  const old=await legacyCount(),hasVp=Object.keys(vp).length>0;let err='';
+  for(;;){
+    const f=await modal('קבוצה חדשה',`<div class="field"><label for="gN">שם הקבוצה</label><input type="text" id="gN" maxlength="30"></div>
+      <div class="field"><label for="gP">קוד הקבוצה (לפחות 4 תווים)</label><input type="text" id="gP" autocomplete="off" autocapitalize="off"><p class="mute gdesc">את הקוד הזה נותנים לחברי הקבוצה.</p></div>
+      <div class="field"><label for="gA">קוד מנהל</label><input type="password" id="gA" autocomplete="off"></div>
+      ${old?`<label class="chk"><input type="checkbox" id="gM" checked> להעביר לקבוצה את הנתונים הקיימים (${old} פריטים)</label>`:''}
+      ${hasVp?'<label class="chk"><input type="checkbox" id="gV" checked> לשתף עם הקבוצה את חבילת הקול שבמכשיר</label>':''}
+      <p class="err" id="gE">${esc(err)}</p>`,[{t:'ביטול',v:null},{t:'פתיחה',c:'pri',v:()=>{const n=$('gN').value.trim(),p=$('gP').value.trim(),a=$('gA').value.trim();
+        if(!n){$('gE').textContent='הזינו שם';return}if(p.length<4){$('gE').textContent='קוד הקבוצה צריך לפחות 4 תווים';return}if(!a){$('gE').textContent='הזינו את קוד המנהל';return}
+        return{n,p,a,m:!!$('gM')?.checked,v:!!$('gV')?.checked}}}]);
+    if(!f)return false;
+    const id=Math.random().toString(36).slice(2,8),F=fb.F,fs=fb.fs;toast('פותח את הקבוצה…',60000);
+    try{const bt=F.writeBatch(fs);bt.set(F.doc(fs,'groupkeys',id),{pin:f.p,admin:f.a});bt.set(F.doc(fs,'groups',id),{name:f.n,at:Date.now()});await bt.commit()}
+    catch(e){err=e?.code==='permission-denied'?'קוד המנהל שגוי':'אין חיבור כרגע, נסו שוב';toast(err,2500);continue}
+    try{await F.setDoc(F.doc(fs,'groups',id,'members',fb.uid),{pin:f.p,at:Date.now()});
+      if(f.m){for(const c of Object.keys(S)){const ds=(await F.getDocs(F.collection(fs,c))).docs;for(let i=0;i<ds.length;i+=400){const b=F.writeBatch(fs);for(const d of ds.slice(i,i+400))b.set(F.doc(fs,'groups',id,c,d.id),d.data());await b.commit()}}
+        for(const k of['darts.cur','darts.tr','darts.last','darts.tp']){const v=localStorage.getItem(k);if(v!=null&&localStorage.getItem(k+'@'+id)==null)localStorage.setItem(k+'@'+id,v)}}
+      if(f.v){const{ents}=await vpEntries();const m=await vpUpload(ents,(...a)=>['groups',id,...a]);localStorage.setItem('darts.vpgrp@'+id,JSON.stringify(m.v))}}
+    catch(e){console.error(e);toast('הקבוצה נפתחה, אבל חלק מהנתונים לא הועברו',5000);await wait(1500)}
+    await grpGo(id);return true}}
 async function fbJoin(){
-  if(fbMember)return true;if(joinP)return joinP;
+  if(fbMember)return true;if(!gid){grpPicker();return false}if(joinP)return joinP;
   joinP=(async()=>{
     if(!fb.uid){try{fb.uid=(await fb.A.signInAnonymously(fb.auth)).user.uid}catch{toast('אי אפשר להתחבר כרגע. מי שהקים את האפליקציה צריך להפעיל ב-Firebase את Authentication ← Anonymous',6000);return false}}
     for(let k=0;k<5;k++){
-      const pin=await modal('קוד הקבוצה',`<p>כדי לשמור משחקים צריך את קוד הקבוצה. מקבלים אותו ממי שהקים את האפליקציה, ומזינים אותו פעם אחת בכל מכשיר.</p><div class="field"><label for="pinIn">קוד</label><input type="text" id="pinIn" autocomplete="off" autocapitalize="off"></div><p class="err" id="pinE">${k?'הקוד שגוי, נסו שוב.':''}</p>`,[{t:'ביטול',v:null},{t:'אישור',c:'pri',v:()=>{const v=$('pinIn').value.trim();if(!v){$('pinE').textContent='הזינו את הקוד';return}return v}}]);
+      const pin=await modal('קוד הקבוצה',`<p>כדי לשמור משחקים בקבוצה <b>${esc(grpName())}</b> צריך את קוד הקבוצה. מקבלים אותו ממי שהקים את האפליקציה, ומזינים אותו פעם אחת בכל מכשיר.</p><div class="field"><label for="pinIn">קוד</label><input type="text" id="pinIn" autocomplete="off" autocapitalize="off"></div><p class="err" id="pinE">${k?'הקוד שגוי, נסו שוב.':''}</p>`,[{t:'ביטול',v:null},{t:'אישור',c:'pri',v:()=>{const v=$('pinIn').value.trim();if(!v){$('pinE').textContent='הזינו את הקוד';return}return v}}]);
       if(!pin)return false;
-      try{await fb.F.setDoc(fb.F.doc(fb.fs,'members',fb.uid),{pin,at:Date.now()});fbMember=true;setSync('כל הנתונים משותפים ונשמרים אוטומטית.');toast('מעולה, מעכשיו אפשר לשמור מהמכשיר הזה');setTimeout(()=>vpSync(),2500);return true}
+      try{await fb.F.setDoc(fb.F.doc(fb.fs,...fp('members',fb.uid)),{pin,at:Date.now()});fbMember=true;setSync('כל הנתונים משותפים ונשמרים אוטומטית.');toast('מעולה, מעכשיו אפשר לשמור מהמכשיר הזה');setTimeout(()=>vpSync(),2500);return true}
       catch(e){if(e?.code!=='permission-denied'){toast('אין חיבור כרגע, נסו שוב');return false}}}
     return false})();
   try{return await joinP}finally{joinP=null}}
@@ -531,6 +575,7 @@ async function connect(){
   let d=null;try{d=await window.claude?.use?.('db')}catch{}
   if(!d&&window.FB_CONFIG){setSync('מתחבר…');try{d=await fbConnect()}catch(e){console.error(e);fb=null;setSync('אין חיבור למסד הנתונים המשותף כרגע. מה שתשמרו יישמר בדפדפן הזה בלבד.');return}}
   if(!d){setSync('הנתונים נשמרים בדפדפן הזה בלבד.');return}
+  if(fb&&!gid&&fbGroups.length){if(fbGroups.length===1)return grpGo(fbGroups[0].id);setSync('בחרו קבוצה.');return grpPicker(true)}
   db=d;setSync('טוען נתונים…');if(fb&&fbMember)vpSync();
   const tm=setTimeout(()=>setSync('אין חיבור לשרת כרגע – ייתכן שהנתונים המוצגים אינם עדכניים.'),10000);
   const seen={};let ok=0;
@@ -590,28 +635,30 @@ async function unzip(buf,out=[]){const dv=new DataView(buf.buffer,buf.byteOffset
 /* group voice pack: kept in Firestore (collection "voice"), readable only by devices that entered the group code */
 let vpGrp=null,vpBusy=false;
 const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
-async function vpGroupMeta(){try{const d=await fb.F.getDoc(fb.F.doc(fb.fs,'voice','meta'));return d.exists()?d.data():null}catch{return null}}
+async function vpGroupMeta(){try{const d=await fb.F.getDoc(fb.F.doc(fb.fs,...fp('voice','meta')));return d.exists()?d.data():null}catch{return null}}
 async function vpSync(force){if(!fb||!fbMember||vpBusy)return;const m=await vpGroupMeta();vpGrp=m;vpUI();
   if(!m||(!force&&LS.get('darts.vpgrp')===m.v))return;vpBusy=true;
   try{toast('מוריד את חבילת הקול של הקבוצה…',30000);const map={};
-    for(let i=0;i<m.n;i++){const d=await fb.F.getDoc(fb.F.doc(fb.fs,'voice','c'+i));const x=d.exists()?d.data():null;if(!x||x.v!==m.v)throw new Error('partial');
+    for(let i=0;i<m.n;i++){const d=await fb.F.getDoc(fb.F.doc(fb.fs,...fp('voice','c'+i)));const x=d.exists()?d.data():null;if(!x||x.v!==m.v)throw new Error('partial');
       for(const[k,u]of Object.entries(x.clips||{}))map[k]=await (await fetch(u)).blob()}
     vpSet(map);vpOn=true;LS.set('darts.vpon',true);await vpStore(map);LS.set('darts.vpgrp',m.v);toast('חבילת הקול של הקבוצה מוכנה',3500)}
   catch{toast('לא הצלחתי להוריד את חבילת הקול של הקבוצה. נסו שוב מאוחר יותר',4000)}
   finally{vpBusy=false;vpUI()}}
+async function vpEntries(){const ents=[];let tot=0;for(const[k,u]of Object.entries(vp)){const d=await toDataURL(await (await fetch(u)).blob());if(d.length>900000)continue;ents.push([k,d]);tot+=d.length}return{ents,tot}}
+async function vpUpload(ents,P){const ch=[];let c={},sz=0;for(const[k,d]of ents){if(sz+d.length>900000&&sz){ch.push(c);c={};sz=0}c[k]=d;sz+=d.length+k.length+16}if(sz)ch.push(c);
+  const v=String(Date.now());for(const[i,x]of ch.entries())await fb.F.setDoc(fb.F.doc(fb.fs,...P('voice','c'+i)),{v,clips:x});
+  const m={v,n:ch.length,files:ents.length,at:Date.now()};await fb.F.setDoc(fb.F.doc(fb.fs,...P('voice','meta')),m);return m}
 async function vpShare(){if(!fb||vpBusy||!Object.keys(vp).length)return;if(!await fbJoin())return;
-  const ents=[];let tot=0;for(const[k,u]of Object.entries(vp)){const d=await toDataURL(await (await fetch(u)).blob());if(d.length>900000)continue;ents.push([k,d]);tot+=d.length}
+  const{ents,tot}=await vpEntries();
   const mb=Math.round(tot/1048576*10)/10;
   if(!await modal('שיתוף חבילת הקול',`<p>החבילה (${ents.length} קבצים, כ-${mb}MB) תישמר אצל הקבוצה. כל מכשיר שהוזן בו קוד הקבוצה יוריד אותה פעם אחת ויקבל אותה אוטומטית. מי שאין לו את הקוד לא יוכל להוריד אותה.</p>${mb>12?'<p>החבילה די גדולה. חבילה בקבצי mp3 תהיה קטנה בהרבה.</p>':''}`,[{t:'ביטול',v:null},{t:'שיתוף',c:'pri',v:true}]))return;
   vpBusy=true;toast('מעלה את החבילה לקבוצה…',120000);
-  try{const ch=[];let c={},sz=0;for(const[k,d]of ents){if(sz+d.length>900000&&sz){ch.push(c);c={};sz=0}c[k]=d;sz+=d.length+k.length+16}if(sz)ch.push(c);
-    const v=String(Date.now());for(const[i,x]of ch.entries())await fb.F.setDoc(fb.F.doc(fb.fs,'voice','c'+i),{v,clips:x});
-    vpGrp={v,n:ch.length,files:ents.length,at:Date.now()};await fb.F.setDoc(fb.F.doc(fb.fs,'voice','meta'),vpGrp);LS.set('darts.vpgrp',v);
+  try{vpGrp=await vpUpload(ents,fp);LS.set('darts.vpgrp',vpGrp.v);
     toast('החבילה שותפה עם הקבוצה',4000)}
   catch{toast('השיתוף נכשל, נסו שוב',4000)}finally{vpBusy=false;vpUI()}}
 async function vpUnshare(){if(!fb||!vpGrp)return;if(!await fbJoin())return;
   if(!await modal('הסרת החבילה מהקבוצה','<p>מכשירים חדשים לא יקבלו יותר את החבילה. מי שכבר הוריד אותה ימשיך להשתמש בה עד שימחק אותה אצלו.</p>',[{t:'ביטול',v:null},{t:'הסרה',c:'pri',v:true}]))return;
-  try{const n=vpGrp.n||0;await fb.F.deleteDoc(fb.F.doc(fb.fs,'voice','meta'));for(let i=0;i<n;i++)await fb.F.deleteDoc(fb.F.doc(fb.fs,'voice','c'+i)).catch(()=>{});vpGrp=null;toast('החבילה הוסרה מהקבוצה')}catch{toast('ההסרה נכשלה, נסו שוב')}vpUI()}
+  try{const n=vpGrp.n||0;await fb.F.deleteDoc(fb.F.doc(fb.fs,...fp('voice','meta')));for(let i=0;i<n;i++)await fb.F.deleteDoc(fb.F.doc(fb.fs,...fp('voice','c'+i))).catch(()=>{});vpGrp=null;toast('החבילה הוסרה מהקבוצה')}catch{toast('ההסרה נכשלה, נסו שוב')}vpUI()}
 const VPK=[['busted','באסט'],['gameshot','Game shot'],['matchshot','ניצחון במשחק'],['you_require','נשאר'],['gameon','פתיחת משחק']];
 function vpSum(){const n=Array.from({length:181},(_,i)=>i).filter(i=>vp[i]).length;return{n,files:Object.keys(vp).length}}
 function vpUI(){const i=$('vpInfo');if(!i)return;const{n,files}=vpSum();$('vpDel').hidden=$('vpOnW').hidden=!files;$('vpOn').checked=vpOn;
@@ -1386,7 +1433,8 @@ $('bkFile').onchange=async()=>{const f=$('bkFile').files[0];$('bkFile').value=''
   if(fb&&!await fbJoin())return toast('לא יובא: כדי לשמור צריך את קוד הקבוצה');
   for(const c of cs)for(const[id,x]of Object.entries(o[c]))if(x&&typeof x==='object')put(c,{...x,id});
   render();toast('הגיבוי יובא')};
-$('sync').addEventListener('click',e=>{if(e.target.id==='join')fbJoin()});
+$('sync').addEventListener('click',e=>{if(e.target.id==='join')fbJoin();if(e.target.id==='grpNewL')grpCreate()});
+$('grpBtn').addEventListener('click',()=>grpPicker());
 function boot(d){
   d=d||{};const loc=LS.get('darts.data')||{};for(const c in S)Object.assign(S[c],loc[c]||{});
   cur=d.cur!==undefined?d.cur:LS.get('darts.cur');tr=d.tr!==undefined?d.tr:LS.get('darts.tr');typed=d.typed||'';rows=d.rows||null;if(d.trTab)trTab=d.trTab;selL=d.selL||null;selP=d.selP||null;(d.lgSel||[]).forEach(x=>lgSel.add(x));
